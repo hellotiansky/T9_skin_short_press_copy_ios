@@ -517,6 +517,14 @@ local newKeyLayout(isDark=false, isPortrait=false) =
     isDark,
     params.keyboard.t9RestInputButton.params,
   )
+  + {
+    t9ResetInputButtonPreeditNotification: {
+      notificationType: 'preeditChanged',
+      backgroundStyle: basicStyle.systemButtonBackgroundStyleName,
+      foregroundStyle: 't9ResetInputButtonPreeditForegroundStyle',
+    },
+    t9ResetInputButtonPreeditForegroundStyle: basicStyle.newTextSystemButtonForegroundStyle(isDark, { text: '重输' }),
+  }
 
   // 换行：跨第 3、4 行的合并单元格
   // 常态灰色；light 模式下有拼音输入后锁定蓝色，dark 保持原色；文字均随 $returnKeyType 变化

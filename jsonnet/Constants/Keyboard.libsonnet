@@ -521,8 +521,13 @@ local fonts = import 'Fonts.libsonnet';
     t9RestInputButton: {
       name: 't9ResetInputButton',
       params: {
-        action: { shortcut: '#重输' },
-        text: '重输',
+        // 常态：Emoji 功能键，点击切换到 Emoji 键盘（未在皮肤中定义 emojis 键盘，故使用系统内置 Emoji 键盘），键面为苹果原生输入法的「笑脸」符号
+        action: { keyboardType: 'emojis' },
+        systemImageName: 'face.smiling',
+        highlightSystemImageName: 'face.smiling.fill',
+        // 拼音预编辑状态：保留原「重输」功能，点击清空预编辑区的拼音
+        preeditStateAction: { shortcut: '#重输' },
+        notification: ['t9ResetInputButtonPreeditNotification'],
       },
     },
 
