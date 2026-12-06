@@ -56,10 +56,10 @@
 
   | 按键 | 下滑 | 按键 | 下滑 |
   |---|---|---|---|
-  | `2` ABC | 光标到行首 | `6` MNO | 粘贴 |
-  | `3` DEF | 光标到行尾 | `7` PQRS | 换行 |
-  | `4` GHI | 全选 | `8` TUV | 剪切 |
-  | `5` JKL | 复制 | `9` WXYZ | Tab |
+  | `2` ABC | Tab | `6` MNO | 行尾 |
+  | `3` DEF | 粘贴 | `7` PQRS | 全选 |
+  | `4` GHI | 换行 | `8` TUV | 剪切 |
+  | `5` JKL | 行首 | `9` WXYZ | 复制 |
 - **`0` 键**：白色字母键底色；上滑输入 `0`
 - **空格**：打字中键面显示「选定」，点击上屏首选；上滑为「次选上屏」
 - **退格**：长按连续删除；上滑「清空」输入框里的全部文字，下滑「撤销」上一步编辑（如误清空）。键面正上方 / 正下方有提示，只在九键生效，26 键和数字键盘的删除键不变
@@ -120,7 +120,7 @@
 | `h` | `'` | — | | | |
 | `j` | `,` | — | | | |
 | `k` | `/` | — | | | |
-| `l` | `"` | — | | | |
+| `l` | `\` | — | | | |
 
 - 输入字符的上下滑会弹出对应的气泡；`z`/`x`/`c`/`v`/`b`/`n`/`m` 上滑的符号也会弹气泡。
 - `q`（行首）、`o`（Tab）、`p`（行尾）原来挂在下滑手势上的编辑操作，以及 `z`/`x`/`c`/`v`/`b`/`n`/`m` 原来下滑的撤销 / 剪切 / 复制 / 粘贴 / 全选 / 清空 / 换行，已全部移到顶部功能图标工具栏触发（见下一节），不再支持下滑。
@@ -249,6 +249,11 @@ jsonnet -m . jsonnet/main.jsonnet
 - 发布包包含 `config.yaml`、`demo.png`、`README.md`、`light/`、`dark/`、`jsonnet/`，其中 yaml 由工作流从源码重新生成。
 
 ## 版本更新
+
+- **v1.27**：
+  - T9 拼音键盘 `2`–`9` 键下滑功能重新编排：`2` Tab、`3` 粘贴、`4` 换行、`5` 行首、`6` 行尾、`7` 全选、`8` 剪切（不变）、`9` 复制。涉及 `jsonnet/Constants/Keyboard.libsonnet` 中 `t9TwoButton`–`t9NineButton` 的 `swipeDownAction` / `swipeDownText`，以及四份生成文件（`light/` 与 `dark/` 的 `portraitPinyin.yaml`、`landscapePinyin.yaml`）。
+  - 26 键英文键盘 `l` 键上滑符号由 `"` 改为 `\`。涉及 `jsonnet/Constants/Keyboard.libsonnet` 中 `lButton.swipeUpAction`，以及四份生成文件（`light/` 与 `dark/` 的 `alphabeticPortrait.yaml`、`alphabeticLandscape.yaml`）。
+  - 数字键盘、九键其他按键不受影响。
 
 - **v1.26**：修复「Emoji/重输」状态联动键的两个问题：1）常态点击无反应——改用正确的 `keyboardType: 'emojis'` 动作切换到系统内置 Emoji 键盘（元书 V1 皮肤里并无 `#emojiKeyboard` 这个快捷指令，之前用错了）；2）预编辑态键面文字不变——改用元书皮肤的 `notification`（`notificationType: preeditChanged`）机制覆盖前景样式，而不是并不存在的 `preeditStateForegroundStyle` 字段。
 
