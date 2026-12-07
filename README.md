@@ -72,7 +72,11 @@
 ### 候选栏
 - **纵向候选展开态**：候选词列表占左侧大部分宽度，右侧是一列竖排的 4 个圆角功能键，从上到下依次为返回 / 退格 / 下一页 / 上一页；「返回」用倒退箭头，呼应展开按钮的箭头方向。
 
-- **分隔线常显**：刚打开九键、还没输入拼音时，拼音栏与候选词栏之间的分隔线也会显示（与 iOS 原生九键一致）；常态与打字时行高完全相同，开始打字后分隔线位置不变。分隔线颜色取自 iOS 17.6 原生九键截图实测：浅色 `#8C8C8C`，深色为 70% 不透明的黑色（`#000000B3`），粗细 1 像素。数字键盘、26 键的常态顶部区域仍保持空白。
+- **左侧「元书设置」按钮**：只在常态（未打字、还没有候选）显示，位于「123」键正上方（宽度占比 0.17，与九键左列对齐），放一个 SF Symbol `slider.horizontal.3` 图标按钮（字号 20pt），点击打开元书输入法内置的「键盘菜单」页面；按钮位于分隔线**下方**的候选词占位行（40pt，紧贴按键区上方），分隔线本身仍横向贯穿整个键盘宽度不被打断。背景用工具栏底色（几乎透明），不是字母键的白色/灰色按键块，图标与工具栏融为一体。一旦打字出现拼音音节栏和候选词，或展开成纵向候选列表，按钮会消失，不遮挡这些内容。仅 T9 拼音键盘有此按钮，数字键盘不受影响。
+
+- **右侧「收起键盘」按钮**：与左侧「元书设置」按钮同一行、对称布局，位于九键右列（退格/😊/换行）正上方（宽度占比同样为 0.17），放一个 SF Symbol `keyboard.chevron.compact.down` 图标按钮，点击收起键盘（标准动作 `dismissKeyboard`）；中间透明占位格自动填满两个按钮之间的剩余空间。显示规则、背景风格与左侧按钮完全一致（只在常态显示，打字/展开候选时消失）。
+
+分隔线颜色取自 iOS 17.6 原生九键截图实测：浅色 `#8C8C8C`，深色为 70% 不透明的黑色（`#000000B3`），粗细 1 像素。数字键盘、26 键的常态顶部区域仍保持空白。
 - **拼音音节栏**：输入时显示 `mi ni m n o …` 等音节，点击可筛选候选词
 - **横向候选词栏**：右侧 `›` 按钮展开纵向候选
 - **纵向候选**：最多 5 行 × 6 列，顶部仍保留拼音音节栏，可继续点选音节；底部一行为上一页 / 下一页 / 返回 / 退格
@@ -208,7 +212,7 @@ jsonnet -m . jsonnet/main.jsonnet
 | `jsonnet/Components/PinyinPortrait.libsonnet` / `PinyinLandscape.libsonnet` | T9 拼音键盘（竖屏 / 横屏） |
 | `jsonnet/Components/NumericPortrait.libsonnet` / `NumericLandscape.libsonnet` | 数字键盘（竖屏 / 横屏） |
 | `jsonnet/Components/AlphabeticKeyboard.libsonnet` | 26 键英文键盘 |
-| `jsonnet/Components/Toolbar.libsonnet` | 顶部工具栏：拼音音节栏、横向 / 纵向候选；`useFunctionIconBar` 开关生成 26 键专用的功能图标工具栏 |
+| `jsonnet/Components/Toolbar.libsonnet` | 顶部工具栏：拼音音节栏、横向 / 纵向候选；`useFunctionIconBar` 开关生成 26 键专用的功能图标工具栏；`showSettingsButton` 开关生成 T9 常态工具栏左右两侧的「元书设置」/「收起键盘」按钮 |
 | `jsonnet/Components/Preedit.libsonnet` | 预编辑区 |
 | `jsonnet/Components/BasicStyle.libsonnet` | 按键背景、前景、通知等公共样式 |
 | `jsonnet/Constants/Keyboard.libsonnet` | 按键定义：点击 / 上滑 / 下滑动作、下滑提示文字、键盘高度 |
@@ -237,7 +241,8 @@ jsonnet -m . jsonnet/main.jsonnet
 - **26 键角标**：`AlphabeticKeyboard.libsonnet` 的 `newSwipeLetterButton` 统一生成字母键的上下角标和滑动气泡，上方位置在 `topBadgeLabelUpParams`（`y: 0.2`），下方位置在 `bottomBadgeLabelDownParams`（`y: 0.8`）。能输入字符的滑动会弹出气泡，快捷指令不弹。
 - **纵向候选右侧按钮列**：`Constants/Keyboard.libsonnet` 的 `verticalCandidateStyle`（`toolColumnWidth` 列宽、`toolButtonInsets` 按键留白、`toolButtonCornerRadius` 圆角）。候选词区域变窄后，如果 `maxColumns`（当前 6）显得太挤，可以调成 5。
 - **分隔线颜色**：`Constants/Colors.libsonnet` 的 `t9PinyinDividerColor`；粗细为顶部行高里的 `dividerHeight`（0.5pt，2 倍屏上正好 1 像素）。
-- **九键常态工具栏**：`Toolbar.libsonnet` 的 `t9IdleToolbarLayout`。未打字时元书显示的是 `toolbarLayout`，这里用与横向候选相同的行结构，只放分隔线、其余行留空；改顶部行高时它会自动跟着变。
+- **九键常态工具栏**：`Toolbar.libsonnet` 的 `t9IdleToolbarLayout`（不带按钮）/ `t9IdleToolbarLayoutWithSettings`（带左右按钮，`PinyinPortrait.libsonnet` / `PinyinLandscape.libsonnet` 实际使用的是后者）。未打字时元书显示的是 `toolbarLayout`，这里用与横向候选相同的行结构：前 3 行（音节占位、分隔线、间隔）留空，第 4 行（候选词占位行）左侧放「元书设置」、右侧放「收起键盘」；改顶部行高时它会自动跟着变。
+- **T9 工具栏左右按钮**（`newT9SettingsButton` / `newT9DismissButton`，仅常态生效）：左侧「元书设置」固定宽度对齐「123」键（宽度占比 0.17），动作 `{ shortcut: '#keyboardMenu' }`；右侧「收起键盘」同宽对齐右列（退格/😊/换行），动作 `dismissKeyboard`；两者共用工具栏底色背景（`basicStyle.keyboardBackgroundStyleName`），图标字号用 `fonts.toolbarButtonImageFontSize`。改图标、文字提示、宽度都在这两个函数里改；打字出现候选和展开候选时这两个按钮都不会出现（`newToolbar` 的 `showSettingsButton` 开关只作用于常态布局）。
 - **注意**：在通知的 `foregroundStyle` 里使用 `// JavaScript` 脚本不生效（蓝色块上的文字会消失）。
 
 ## 发布
@@ -249,6 +254,21 @@ jsonnet -m . jsonnet/main.jsonnet
 - 发布包包含 `config.yaml`、`demo.png`、`README.md`、`light/`、`dark/`、`jsonnet/`，其中 yaml 由工作流从源码重新生成。
 
 ## 版本更新
+
+- **v1.29**：T9 拼音键盘工具栏右侧新增「收起键盘」图标按钮（SF Symbol `keyboard.chevron.compact.down`，标准动作 `dismissKeyboard`），与左侧「元书设置」按钮对称。
+  - 同样只在常态（未打字、还没有候选）显示；打字出现候选和展开候选时不出现。
+  - 位于候选词占位行（分隔线下方）最右侧，水平对齐下方九键右列（退格/😊/换行，宽度比例 0.17）；中间透明占位格自动填满两个按钮之间的剩余空间。背景同样用工具栏底色，风格与左侧按钮一致。
+  - 实现方式：`jsonnet/Components/Toolbar.libsonnet` 新增 `newT9DismissButton`，常态工具栏最后一行（`t9IdleToolbarLastRowWithSettings`）由「左按钮 + 占位 + 右按钮」三个 Cell 组成；`newToolbar` 的 `showSettingsButton` 开关现在同时挂载设置按钮和收起键盘按钮。
+  - 涉及四份生成文件（`light/` 与 `dark/` 的 `portraitPinyin.yaml`、`landscapePinyin.yaml`）。
+
+- **v1.28**：T9 拼音键盘工具栏左侧新增「元书设置」图标按钮（SF Symbol `slider.horizontal.3`），点击打开元书输入法内置的「键盘菜单」页面（符号栏/切换输入法/Emoji/方案切换/常用语/剪贴板/脚本/设置…的图标网格），对应官方 shortcut `#keyboardMenu`。
+  - **只在常态（未打字、还没有候选）显示**；一旦打字出现拼音音节栏和候选词，或展开成纵向候选列表，按钮会消失，不遮挡拼音音节栏和候选词栏的显示。
+  - 按钮位于「123」键正上方（九键左列宽度占比 0.17，与 123/#@¥/ABC 对齐），在分隔线**下方**的候选词占位行（40pt，紧贴按键区上方），与横向候选展开按钮同高，图标用标准工具栏图标字号 20pt。
+  - 背景不用字母键那种白色（浅色模式）/灰色（深色模式）按键色块，改用工具栏底色本身（几乎透明的 `keyboardBackgroundStyle`，浅色 `#ffffff03`、深色 `#00000003`），让图标直接融入工具栏背景，不会像九键字母键那样突出一块按钮色块。
+  - 分隔线保持单一整行 Cell，横向贯穿整个键盘宽度，不会因为左侧按钮而被从中间断开或分成两段。
+  - 实现方式：`jsonnet/Components/Toolbar.libsonnet` 只替换常态工具栏（`t9IdleToolbarLayout`）的第 4 行（候选词占位行）为「按钮 + 透明占位」两个 Cell（按钮自身带固定宽度 `size: {width: {percentage: 0.17}}`），第 1~3 行（拼音音节占位、分隔线、间隔）保持原样不变；打字出现候选（`horizontalCandidatesLayout`）和展开候选（`verticalCandidatesLayout`）两种状态始终使用未修改的原始布局；`newToolbar` 新增 `showSettingsButton` 开关，只有 T9 拼音键盘（`PinyinPortrait.libsonnet` / `PinyinLandscape.libsonnet`）传 `true`。
+  - 数字键盘复用同一套工具栏高度但不传这个开关，所以不受影响，仍保持原样。
+  - 涉及四份生成文件（`light/` 与 `dark/` 的 `portraitPinyin.yaml`、`landscapePinyin.yaml`）。
 
 - **v1.27**：
   - T9 拼音键盘 `2`–`9` 键下滑功能重新编排：`2` Tab、`3` 粘贴、`4` 换行、`5` 行首、`6` 行尾、`7` 全选、`8` 剪切（不变）、`9` 复制。涉及 `jsonnet/Constants/Keyboard.libsonnet` 中 `t9TwoButton`–`t9NineButton` 的 `swipeDownAction` / `swipeDownText`，以及四份生成文件（`light/` 与 `dark/` 的 `portraitPinyin.yaml`、`landscapePinyin.yaml`）。

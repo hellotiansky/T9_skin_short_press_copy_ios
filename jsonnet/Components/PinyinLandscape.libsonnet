@@ -636,9 +636,10 @@ local extraParams = {
     };
 
     preedit.new(isDark)
-    + toolbar.new(isDark, {}, true, isPortrait)
+    + toolbar.new(isDark, {}, true, isPortrait, showSettingsButton=true)
     // 常态（未打字）也显示拼音栏与候选词栏之间的分隔线
-    + { toolbarLayout: toolbar.t9IdleToolbarLayout }
+    // 左侧带「元书设置」按钮（打开元书输入法的「键盘菜单」页面）
+    + { toolbarLayout: toolbar.t9IdleToolbarLayoutWithSettings }
     + halfVStackStyle.style
     + narrowVStackStyle.style
     + wideVStackStyle.style

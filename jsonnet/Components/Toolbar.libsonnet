@@ -101,76 +101,156 @@ local t9PinyinSymbolSpacing = {
   maxColumns: 7,
 };
 
-local t9PinyinBarLayout = [
+// MARK: - T9 工具栏左侧「元书设置」按钮
+// 仅用于 T9 拼音键盘（Numeric 复用同一套工具栏高度，但不带这个按钮，详见 newToolbar 的
+// showSettingsButton 开关）。点击打开元书输入法内置的「键盘菜单」页面（符号栏/切换输入法/
+// Emoji/方案切换/常用语/剪贴板/脚本/设置…的图标网格），对应官方 shortcut `#keyboardMenu`。
+local t9SettingsButtonName = 't9SettingsButton';
+local newT9SettingsButton(isDark) = {
+  [t9SettingsButtonName]: {
+    // 固定宽度，与九键左列（123/#@¥/ABC）的宽度比例一致，让按钮水平位置对齐 "123" 键。
+    size: { width: { percentage: 0.17 } },
+    // 背景用工具栏底色（keyboardBackgroundStyleName，几乎透明，透出系统键盘底色），
+    // 不用字母键那种白色/灰色按键色块，让图标与工具栏融为一体，不像九键那样突出一个按钮块。
+    backgroundStyle: basicStyle.keyboardBackgroundStyleName,
+    foregroundStyle: t9SettingsButtonName + 'ForegroundStyle',
+    hintStyle: t9SettingsButtonName + 'HintStyle',
+    action: { shortcut: '#keyboardMenu' },
+  },
+  [t9SettingsButtonName + 'ForegroundStyle']: utils.newSystemImageStyle({
+    systemImageName: 'slider.horizontal.3',
+    normalColor: colors.toolbarButtonForegroundColor,
+    highlightColor: colors.toolbarButtonHighlightedForegroundColor,
+    // 按钮所在行与横向候选区同高（40pt，与 expandButton 一致），图标用标准工具栏图标字号。
+    fontSize: fonts.toolbarButtonImageFontSize,
+  }, isDark),
+  [t9SettingsButtonName + 'HintStyle']: {
+    size: { width: 56, height: 40 },
+    backgroundStyle: basicStyle.alphabeticHintBackgroundStyleName,
+    foregroundStyle: t9SettingsButtonName + 'HintForegroundStyle',
+  },
+  [t9SettingsButtonName + 'HintForegroundStyle']: utils.newTextStyle({
+    text: '元书设置',
+    fontSize: fonts.toolbarButtonTextFontSize,
+    fontWeight: 'medium',
+    normalColor: colors.standardCalloutForegroundColor,
+  }, isDark),
+};
+
+// MARK: - T9 工具栏右侧「收起键盘」按钮
+// 仅用于 T9 拼音键盘常态工具栏，与左侧「元书设置」按钮对称。点击收起键盘（标准动作
+// dismissKeyboard）。位于分隔线下方候选词占位行的最右侧，水平对齐下方的九键右列
+// （退格/😊重输/换行，同样是 narrowVStackStyle，宽度比例 0.17）。
+local t9DismissButtonName = 't9DismissButton';
+local newT9DismissButton(isDark) = {
+  [t9DismissButtonName]: {
+    // 固定宽度，与九键右列（退格/😊/换行）的宽度比例一致，让按钮水平位置对齐右列。
+    size: { width: { percentage: 0.17 } },
+    // 背景同样用工具栏底色，与左侧设置按钮风格一致。
+    backgroundStyle: basicStyle.keyboardBackgroundStyleName,
+    foregroundStyle: t9DismissButtonName + 'ForegroundStyle',
+    hintStyle: t9DismissButtonName + 'HintStyle',
+    action: 'dismissKeyboard',
+  },
+  [t9DismissButtonName + 'ForegroundStyle']: utils.newSystemImageStyle({
+    systemImageName: 'keyboard.chevron.compact.down',
+    normalColor: colors.toolbarButtonForegroundColor,
+    highlightColor: colors.toolbarButtonHighlightedForegroundColor,
+    fontSize: fonts.toolbarButtonImageFontSize,
+  }, isDark),
+  [t9DismissButtonName + 'HintStyle']: {
+    size: { width: 56, height: 40 },
+    backgroundStyle: basicStyle.alphabeticHintBackgroundStyleName,
+    foregroundStyle: t9DismissButtonName + 'HintForegroundStyle',
+  },
+  [t9DismissButtonName + 'HintForegroundStyle']: utils.newTextStyle({
+    text: '收起键盘',
+    fontSize: fonts.toolbarButtonTextFontSize,
+    fontWeight: 'medium',
+    normalColor: colors.standardCalloutForegroundColor,
+  }, isDark),
+};
+local t9PinyinBarRows = [
   {
-    VStack: {
+    HStack: {
+      style: t9PinyinRowStyleName,
+      subviews: [{ Cell: t9HorizontalSymbolsName }],
+    },
+  },
+  {
+    HStack: {
+      style: t9PinyinDividerRowStyleName,
+      subviews: [{ Cell: t9PinyinDividerName }],
+    },
+  },
+  {
+    HStack: {
+      style: t9PinyinDividerSpacerRowStyleName,
+      subviews: [{ Cell: t9PinyinDividerSpacerName }],
+    },
+  },
+  {
+    HStack: {
+      style: t9HorizontalCandidatesRowStyleName,
       subviews: [
-        {
-          HStack: {
-            style: t9PinyinRowStyleName,
-            subviews: [{ Cell: t9HorizontalSymbolsName }],
-          },
-        },
-        {
-          HStack: {
-            style: t9PinyinDividerRowStyleName,
-            subviews: [{ Cell: t9PinyinDividerName }],
-          },
-        },
-        {
-          HStack: {
-            style: t9PinyinDividerSpacerRowStyleName,
-            subviews: [{ Cell: t9PinyinDividerSpacerName }],
-          },
-        },
-        {
-          HStack: {
-            style: t9HorizontalCandidatesRowStyleName,
-            subviews: [
-              { Cell: horizontalCandidatesCollectionViewName },
-              { Cell: expandButtonName },
-            ],
-          },
-        },
+        { Cell: horizontalCandidatesCollectionViewName },
+        { Cell: expandButtonName },
       ],
     },
   },
 ];
+local t9PinyinBarLayout = [{ VStack: { subviews: t9PinyinBarRows } }];
 
 // 九键常态（没有输入拼音、还没有候选）时显示的工具栏：
 // 行结构、行高与打字时的横向候选完全相同，只是音节栏和候选词栏留空，
 // 这样分隔线在刚打开键盘时就常态显示（与 iOS 原生九键一致），开始打字后位置也不会跳动。
-local t9IdleToolbarLayout = [
+local t9IdleToolbarRows = [
   {
-    VStack: {
-      subviews: [
-        {
-          HStack: {
-            style: t9PinyinRowStyleName,
-            subviews: [{ Cell: t9PinyinDividerSpacerName }],
-          },
-        },
-        {
-          HStack: {
-            style: t9PinyinDividerRowStyleName,
-            subviews: [{ Cell: t9PinyinDividerName }],
-          },
-        },
-        {
-          HStack: {
-            style: t9PinyinDividerSpacerRowStyleName,
-            subviews: [{ Cell: t9PinyinDividerSpacerName }],
-          },
-        },
-        {
-          HStack: {
-            style: t9HorizontalCandidatesRowStyleName,
-            subviews: [{ Cell: t9PinyinDividerSpacerName }],
-          },
-        },
-      ],
+    HStack: {
+      style: t9PinyinRowStyleName,
+      subviews: [{ Cell: t9PinyinDividerSpacerName }],
     },
   },
+  {
+    HStack: {
+      style: t9PinyinDividerRowStyleName,
+      subviews: [{ Cell: t9PinyinDividerName }],
+    },
+  },
+  {
+    HStack: {
+      style: t9PinyinDividerSpacerRowStyleName,
+      subviews: [{ Cell: t9PinyinDividerSpacerName }],
+    },
+  },
+  {
+    HStack: {
+      style: t9HorizontalCandidatesRowStyleName,
+      subviews: [{ Cell: t9PinyinDividerSpacerName }],
+    },
+  },
+];
+local t9IdleToolbarLayout = [{ VStack: { subviews: t9IdleToolbarRows } }];
+// 带左侧「元书设置」+ 右侧「收起键盘」按钮的常态工具栏：只把第 4 行（候选词占位行，40pt，
+// 位于分隔线下方、紧贴键盘按键区上方）换成「左按钮 + 透明占位 + 右按钮」，
+// 左按钮水平对齐下方的「123」键，右按钮水平对齐下方的右列（退格/😊/换行）；
+// 中间占位格不设宽度，自动填满两个按钮之间剩余的空间。
+// 第 1~3 行（拼音音节占位、分隔线、间隔）与常态完全一致，分隔线仍是整行单一 Cell，
+// 横向贯穿整个键盘宽度，不会被按钮打断成两段。
+// 仅用于常态；打字出现候选（horizontalCandidatesLayout）和展开候选
+// （verticalCandidatesLayout）时都不使用这两个按钮，避免遮挡拼音音节栏和候选词栏。
+local t9IdleToolbarLastRowWithSettings = {
+  HStack: {
+    style: t9HorizontalCandidatesRowStyleName,
+    subviews: [
+      { Cell: t9SettingsButtonName },
+      { Cell: t9PinyinDividerSpacerName },
+      { Cell: t9DismissButtonName },
+    ],
+  },
+};
+local t9IdleToolbarLayoutWithSettings = [
+  { VStack: { subviews: t9IdleToolbarRows[0:3] + [t9IdleToolbarLastRowWithSettings] } },
 ];
 
 // MARK: - 26 键顶部功能工具栏
@@ -395,47 +475,41 @@ local verticalCandidatesLayout = [
 
 // T9 纵向候选展开态：顶部保留横向拼音音节栏，下方显示纵向候选词与底部功能键。
 // 顶部三行与常态完全相同（同一组样式），展开/收起时音节栏不跳动。
-local t9PinyinBarVerticalCandidatesLayout = [
+local t9PinyinBarVerticalCandidatesRows = [
   {
-    VStack: {
+    HStack: {
+      style: t9PinyinRowStyleName,
+      subviews: [{ Cell: t9HorizontalSymbolsName }],
+    },
+  },
+  {
+    HStack: {
+      style: t9PinyinDividerRowStyleName,
+      subviews: [{ Cell: t9PinyinDividerName }],
+    },
+  },
+  {
+    HStack: {
+      style: t9PinyinDividerSpacerRowStyleName,
+      subviews: [{ Cell: t9PinyinDividerSpacerName }],
+    },
+  },
+  {
+    HStack: {
       subviews: [
         {
-          HStack: {
-            style: t9PinyinRowStyleName,
-            subviews: [{ Cell: t9HorizontalSymbolsName }],
+          VStack: {
+            subviews: [{ Cell: verticalCandidateCollectionViewName }],
           },
         },
         {
-          HStack: {
-            style: t9PinyinDividerRowStyleName,
-            subviews: [{ Cell: t9PinyinDividerName }],
-          },
-        },
-        {
-          HStack: {
-            style: t9PinyinDividerSpacerRowStyleName,
-            subviews: [{ Cell: t9PinyinDividerSpacerName }],
-          },
-        },
-        {
-          HStack: {
+          VStack: {
+            style: verticalToolColumnStyleName,
             subviews: [
-              {
-                VStack: {
-                  subviews: [{ Cell: verticalCandidateCollectionViewName }],
-                },
-              },
-              {
-                VStack: {
-                  style: verticalToolColumnStyleName,
-                  subviews: [
-                    { Cell: verticalCandidateReturnButtonStyleName },
-                    { Cell: verticalCandidateBackspaceButtonStyleName },
-                    { Cell: verticalCandidatePageDownButtonStyleName },
-                    { Cell: verticalCandidatePageUpButtonStyleName },
-                  ],
-                },
-              },
+              { Cell: verticalCandidateReturnButtonStyleName },
+              { Cell: verticalCandidateBackspaceButtonStyleName },
+              { Cell: verticalCandidatePageDownButtonStyleName },
+              { Cell: verticalCandidatePageUpButtonStyleName },
             ],
           },
         },
@@ -443,6 +517,7 @@ local t9PinyinBarVerticalCandidatesLayout = [
     },
   },
 ];
+local t9PinyinBarVerticalCandidatesLayout = [{ VStack: { subviews: t9PinyinBarVerticalCandidatesRows } }];
 
 
 local newVerticalCandidateCollectionStyle(isDark) = {
@@ -523,7 +598,12 @@ local newVerticalCandidateBackspaceButtonStyle(isDark) = {
 // useFunctionIconBar=true：仅用于 26 键字母键盘，复用 withT9PinyinBar 撑起来的高度，
 // 但把横向候选区的内容换成 10 个功能图标按钮（见上面 functionToolbarLayout）。
 // 纵向候选相关的样式仍按 T9 的结构生成，但 26 键没有展开按钮，实际不会被触发。
-local newToolbar(isDark=false, params={}, withT9PinyinBar=false, isPortrait=false, useFunctionIconBar=false) =
+// showSettingsButton=true：仅用于 T9 拼音键盘，在工具栏左侧加一列「元书设置」按钮
+// （见上面 t9SettingsButtonName / t9IdleToolbarLayoutWithSettings），但只在常态
+// （未打字、没有候选）工具栏生效；打字出现候选和展开候选时仍用原来的布局，不带按钮，
+// 避免遮挡拼音音节栏和候选词栏。Numeric 键盘复用同一套 withT9PinyinBar 高度但不传
+// 这个参数，所以不会带这个按钮。
+local newToolbar(isDark=false, params={}, withT9PinyinBar=false, isPortrait=false, useFunctionIconBar=false, showSettingsButton=false) =
   {
     // T9 拼音键盘需要更高的工具栏，容纳音节候选栏 + 分隔线 + 间隔 + 候选词栏；
     // 高度直接取各行之和，保证常态下各行不被压缩。
@@ -541,6 +621,7 @@ local newToolbar(isDark=false, params={}, withT9PinyinBar=false, isPortrait=fals
       {
         backgroundStyle: horizontalCandidateBackgroundStyleName,
       },
+    // 打字出现候选时始终用原始布局（不带设置按钮），避免遮挡拼音音节栏和候选词栏。
     horizontalCandidatesLayout:
       if withT9PinyinBar then t9PinyinBarLayout
       else horizontalCandidatesLayout,
@@ -552,7 +633,10 @@ local newToolbar(isDark=false, params={}, withT9PinyinBar=false, isPortrait=fals
       {
         backgroundStyle: verticalCandidateBackgroundStyleName,
       },
-    verticalCandidatesLayout: if withT9PinyinBar then t9PinyinBarVerticalCandidatesLayout else verticalCandidatesLayout,
+    // 展开候选时同样始终用原始布局（不带设置按钮）。
+    verticalCandidatesLayout:
+      if withT9PinyinBar then t9PinyinBarVerticalCandidatesLayout
+      else verticalCandidatesLayout,
     candidateContextMenu: [
       // TODO: 长按候选字菜单
       // {
@@ -571,11 +655,14 @@ local newToolbar(isDark=false, params={}, withT9PinyinBar=false, isPortrait=fals
   + newVerticalCandidateBackspaceButtonStyle(isDark)
   + newVerticalToolButtonBackgroundStyle(isDark)
   + newVerticalToolColumnStyle
-  + (if useFunctionIconBar then newFunctionToolbarButtons(isDark) else {});
+  + (if useFunctionIconBar then newFunctionToolbarButtons(isDark) else {})
+  + (if showSettingsButton then newT9SettingsButton(isDark) + newT9DismissButton(isDark) else {});
 
 // 导出
 {
   new: newToolbar,
   // 九键专用：常态工具栏（分隔线常显），由 PinyinPortrait / PinyinLandscape 叠加使用
   t9IdleToolbarLayout: t9IdleToolbarLayout,
+  // 九键专用：带左侧「元书设置」按钮的常态工具栏，由 PinyinPortrait / PinyinLandscape 使用
+  t9IdleToolbarLayoutWithSettings: t9IdleToolbarLayoutWithSettings,
 }
