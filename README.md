@@ -131,7 +131,7 @@
 
 ### 26 键顶部功能工具栏
 
-26 键字母区上方原本预留了与 T9 / 数字键盘对齐高度、但因为没有 RIME 候选而一直空白的候选词栏区域，现在复用这块区域放置 10 个系统图标按钮，从左到右依次为：
+26 键字母区上方原本预留了与 T9 / 数字键盘对齐高度的顶部区域，内部是「音节占位行（空白）+ 分隔线 + 间隔 + 候选词行」四行叠加。候选词行因为没有 RIME 候选而一直空白，现在复用放置 10 个编辑功能图标按钮，从左到右依次为：
 
 | 图标 | 功能 | SF Symbol |
 |---|---|---|
@@ -149,7 +149,9 @@
 - 每个图标背后都有一个独立的键帽色块（背景直接复用字母键同一套背景样式：浅色白底、深色灰底、圆角 8.5），彼此之间留白区分，和下方的字母键视觉上统一协调。
 - 图标用的是 iPhone 系统自带的 SF Symbols，颜色跟随主题自动变化（浅色黑 / 深色白），与键盘里其它系统功能键（翻页、回车、删除）保持一致的配色。
 - 手指按下任意图标时会弹出一个小气泡显示对应的文字说明（如「行首」「撤销」），方便新手记住每个图标的功能；松手或长按符号面板弹出时气泡自动消失。
-- 这一行复用的是候选词栏的高度（40pt），和上面三行（预编辑区 + 音节栏 + 分隔线）叠在一起，与 T9 / 数字键盘总高度完全一致，不会因为多了这一行而变高或切换时跳动。
+- 这一行复用的是候选词栏的高度（40pt），和上面三行（音节占位行 + 分隔线 + 间隔）叠在一起，与 T9 / 数字键盘总高度完全一致，不会因为多了这一行而变高或切换时跳动。
+
+顶部的音节占位行（本来完全空白，紧贴预编辑区下方）左右两端另外放了「元书设置」（`slider.horizontal.3`，打开元书内置「键盘菜单」，动作 `#keyboardMenu`）和「收起键盘」（`keyboard.chevron.compact.down`，标准动作 `dismissKeyboard`）两个图标按钮，宽度比例 0.17、背景用近乎透明的工具栏底色（`keyboardBackgroundStyleName`），与 T9 拼音键盘工具栏左右按钮完全同款——这样做是为了不挤占候选词行已经比较密集的 10 个编辑图标，同时让这两个全局按钮在三种键盘里的位置、风格保持一致。
 
 ### 回车
 
@@ -231,9 +233,10 @@ jsonnet -m . jsonnet/main.jsonnet
   - `swipeDownText`（26 键还支持 `swipeUpText`）：快捷指令没有可显示的字符，用它指定角标文字，如 `'复制'`。
   - `swipeDownSystemImageName`（可选）：下方角标改用 SF Symbols 图标代替文字，如 `'arrow.right.to.line'`（⇥）。目前所有按键都用文字提示，九键 `9` 和 26 键 `o` 的 Tab 都显示为文字 `Tab`。
   - 九键删除键的上下滑在 `t9BackspaceButton`（只用于九键）；26 键和数字键盘的删除键使用 `backspaceButton`，不受影响。
-- **26 键顶部功能工具栏**（`AlphabeticKeyboard.libsonnet` 顶部 `functionToolbarIcons` 等，实际生成逻辑在 `Toolbar.libsonnet`）：
-  - `functionToolbarIcons`：10 个图标按钮的列表，每项包含按钮名、`systemImageName`（SF Symbols）、`action`（快捷指令）、`hintText`（按下气泡文字）。调整顺序 / 图标 / 文字都在这个数组里改。
-  - `useFunctionIconBar`（`toolbar.new` 的参数，26 键调用处设为 `true`）：打开后 `toolbarLayout` 换成这 10 个图标按钮，而不是默认的空 `{}`；`horizontalCandidatesLayout` 不受影响，仍是候选字覆盖层（26 键没有候选字，这层永远不会显示）。
+- **26 键顶部功能工具栏**（`Toolbar.libsonnet` 的 `functionToolbarIcons`）：
+  - `functionToolbarIcons`：10 个图标按钮的列表（候选词行用），每项包含按钮名、`systemImageName`（SF Symbols）、`action`（快捷指令）、`hintText`（按下气泡文字）。调整顺序 / 图标 / 文字都在这个数组里改，新增按钮也只需往这个数组里加一项，会自动排进这一行、自动生成样式。
+  - 音节占位行左右两端的「元书设置」「收起键盘」直接复用 T9 工具栏的 `t9SettingsButtonName` / `t9DismissButtonName`，26 键调用 `toolbar.new(...)` 时传 `showSettingsButton=true` 即可获得这两个按钮的样式；位置写在 `functionToolbarLayout` 第一行（原来只放分隔线占位的那一行）。
+  - `useFunctionIconBar`（`toolbar.new` 的参数，26 键调用处设为 `true`）：打开后 `toolbarLayout` 换成这些图标按钮，而不是默认的空 `{}`；`horizontalCandidatesLayout` 不受影响，仍是候选字覆盖层（26 键没有候选字，这层永远不会显示）。
   - 图标按钮的背景、气泡背景分别复用 `functionToolbarButtonBackgroundStyle` 和字母键长按气泡同一套背景（`alphabeticHintBackgroundStyleName`），改配色从这两个样式改。
   - **重要**：功能图标必须放在 `toolbarLayout` 里，不能放在 `horizontalCandidatesLayout`——后者只有真的出现候选字时才会显示，26 键没有候选字，放进去会导致图标永远不可见（这是开发过程中踩过的坑，详见 commit 历史）。
 - **T9 角标位置**：`PinyinPortrait.libsonnet` / `PinyinLandscape.libsonnet` 顶部的 `topBadgeLabelUpParams`（上方数字）和 `bottomLabelDownParams`（下方提示）。竖屏 `y` 为 0.2 / 0.8，横屏为 0.18 / 0.82；`y` 越小越靠上。
@@ -254,6 +257,12 @@ jsonnet -m . jsonnet/main.jsonnet
 - 发布包包含 `config.yaml`、`demo.png`、`README.md`、`light/`、`dark/`、`jsonnet/`，其中 yaml 由工作流从源码重新生成。
 
 ## 版本更新
+
+- **v1.30**：26 键顶部新增「元书设置」（SF Symbol `slider.horizontal.3`，动作 `#keyboardMenu`）和「收起键盘」（SF Symbol `keyboard.chevron.compact.down`，动作 `dismissKeyboard`）图标按钮，与 T9 拼音键盘工具栏的同名按钮对称、功能一致。
+  - 位置：放在音节占位行（原本完全空白的那一行，候选词行上方）左右两端，宽度比例 0.17（与 123/#@¥/ABC 对齐宽度一致），中间透明占位格自动填满剩余空间；**不占用**原有候选词行的 10 个编辑功能图标（行首…行尾），那一行维持原样不变，避免这一行过于拥挤。
+  - 样式：背景用工具栏底色（近乎透明的 `keyboardBackgroundStyleName`），与 T9 拼音键盘工具栏左右按钮的「融入背景」处理完全一致。
+  - 实现方式：`jsonnet/Components/Toolbar.libsonnet` 的 `functionToolbarLayout` 把原本留空的音节占位行（`t9PinyinRowStyleName`）改为「左按钮 + 占位 + 右按钮」三个 Cell；按钮定义直接复用 T9 工具栏已有的 `t9SettingsButtonName` / `t9DismissButtonName`（同一套样式/action），26 键调用 `toolbar.new(...)` 时新增 `showSettingsButton=true` 让这两个按钮的样式随 T9 一起生成。`functionToolbarIcons` 数组本身未改动，仍是原来的 10 项。
+  - 涉及四份生成文件（`light/` 与 `dark/` 的 `alphabeticPortrait.yaml`、`alphabeticLandscape.yaml`）。
 
 - **v1.29**：T9 拼音键盘工具栏右侧新增「收起键盘」图标按钮（SF Symbol `keyboard.chevron.compact.down`，标准动作 `dismissKeyboard`），与左侧「元书设置」按钮对称。
   - 同样只在常态（未打字、还没有候选）显示；打字出现候选和展开候选时不出现。

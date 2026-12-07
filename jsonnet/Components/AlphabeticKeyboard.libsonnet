@@ -766,10 +766,11 @@ local newKeyLayout(isDark=false, isPortrait=true, addSemicolon=true) =
     };
 
     preedit.new(isDark)
-    // 26 键顶部的空白区域（预编辑区+候选词栏）用来放 10 个功能图标按钮，
+    // 26 键顶部的空白区域（预编辑区+候选词栏）用来放 10 个功能图标按钮；
+    // 顶部音节占位行左右两端另外放「元书设置」「收起键盘」（showSettingsButton 开关，复用 T9 同款按钮定义）。
     // 替换原来挂在字母键下滑手势上的行首/行尾/Tab/撤销/剪切/复制/粘贴/全选/清空/换行，
     // useFunctionIconBar 复用 matchT9Height 撑起来的高度，不额外占用空间。
-    + toolbar.new(isDark, {}, matchT9Height, isPortrait, useFunctionIconBar=true)
+    + toolbar.new(isDark, {}, matchT9Height, isPortrait, useFunctionIconBar=true, showSettingsButton=true)
     + basicStyle.newKeyboardBackgroundStyle(isDark)
     + basicStyle.newAlphabeticButtonBackgroundStyle(isDark, extraParams)
     + basicStyle.newAlphabeticButtonHintStyle(isDark)

@@ -332,11 +332,19 @@ local newFunctionToolbarButtons(isDark=false) =
     {}
   ) + newFunctionToolbarHints(isDark);
 
+// 顶部音节占位行（原本完全空白，与 T9 同款占位格）左右两端放「元书设置」「收起键盘」，
+// 与 T9 拼音键盘工具栏左右按钮完全复用同一套按钮定义（t9SettingsButton / t9DismissButton），
+// 中间透明占位格自动填满剩余空间；下方候选词占位行仍是原来的 10 个编辑功能图标，不受影响。
 local functionToolbarLayout = [
   {
     VStack: {
       subviews: [
-        { HStack: { style: t9PinyinRowStyleName, subviews: [{ Cell: t9PinyinDividerSpacerName }] } },
+        {
+          HStack: {
+            style: t9PinyinRowStyleName,
+            subviews: [{ Cell: t9SettingsButtonName }, { Cell: t9PinyinDividerSpacerName }, { Cell: t9DismissButtonName }],
+          },
+        },
         { HStack: { style: t9PinyinDividerRowStyleName, subviews: [{ Cell: t9PinyinDividerSpacerName }] } },
         { HStack: { style: t9PinyinDividerSpacerRowStyleName, subviews: [{ Cell: t9PinyinDividerSpacerName }] } },
         {
