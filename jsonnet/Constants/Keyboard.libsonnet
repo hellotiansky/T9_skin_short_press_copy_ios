@@ -562,7 +562,9 @@ local fonts = import 'Fonts.libsonnet';
       },
     },
 
-    // 九键专用删除键：上滑清空、下滑撤销（26 键、数字键盘仍用上面的 backspaceButton，不受影响）
+    // 九键专用删除键：上滑清空、下滑撤销（26 键、数字键盘用上面的 backspaceButton；
+    // 26 键在 AlphabeticKeyboard.libsonnet 里另外合并了同样的上下滑动作）。
+    // 九键和 26 键键面都不显示角标，swipeUpText / swipeDownText 目前不再用于键面，仅作说明保留。
     t9BackspaceButton: {
       name: 'backspaceButton',
       params: {

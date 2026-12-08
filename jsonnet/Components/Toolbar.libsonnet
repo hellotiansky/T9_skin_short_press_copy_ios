@@ -114,7 +114,6 @@ local newT9SettingsButton(isDark) = {
     // 不用字母键那种白色/灰色按键色块，让图标与工具栏融为一体，不像九键那样突出一个按钮块。
     backgroundStyle: basicStyle.keyboardBackgroundStyleName,
     foregroundStyle: t9SettingsButtonName + 'ForegroundStyle',
-    hintStyle: t9SettingsButtonName + 'HintStyle',
     action: { shortcut: '#keyboardMenu' },
   },
   [t9SettingsButtonName + 'ForegroundStyle']: utils.newSystemImageStyle({
@@ -123,17 +122,6 @@ local newT9SettingsButton(isDark) = {
     highlightColor: colors.toolbarButtonHighlightedForegroundColor,
     // 按钮所在行与横向候选区同高（40pt，与 expandButton 一致），图标用标准工具栏图标字号。
     fontSize: fonts.toolbarButtonImageFontSize,
-  }, isDark),
-  [t9SettingsButtonName + 'HintStyle']: {
-    size: { width: 56, height: 40 },
-    backgroundStyle: basicStyle.alphabeticHintBackgroundStyleName,
-    foregroundStyle: t9SettingsButtonName + 'HintForegroundStyle',
-  },
-  [t9SettingsButtonName + 'HintForegroundStyle']: utils.newTextStyle({
-    text: '元书设置',
-    fontSize: fonts.toolbarButtonTextFontSize,
-    fontWeight: 'medium',
-    normalColor: colors.standardCalloutForegroundColor,
   }, isDark),
 };
 
@@ -149,7 +137,6 @@ local newT9DismissButton(isDark) = {
     // 背景同样用工具栏底色，与左侧设置按钮风格一致。
     backgroundStyle: basicStyle.keyboardBackgroundStyleName,
     foregroundStyle: t9DismissButtonName + 'ForegroundStyle',
-    hintStyle: t9DismissButtonName + 'HintStyle',
     action: 'dismissKeyboard',
   },
   [t9DismissButtonName + 'ForegroundStyle']: utils.newSystemImageStyle({
@@ -157,17 +144,6 @@ local newT9DismissButton(isDark) = {
     normalColor: colors.toolbarButtonForegroundColor,
     highlightColor: colors.toolbarButtonHighlightedForegroundColor,
     fontSize: fonts.toolbarButtonImageFontSize,
-  }, isDark),
-  [t9DismissButtonName + 'HintStyle']: {
-    size: { width: 56, height: 40 },
-    backgroundStyle: basicStyle.alphabeticHintBackgroundStyleName,
-    foregroundStyle: t9DismissButtonName + 'HintForegroundStyle',
-  },
-  [t9DismissButtonName + 'HintForegroundStyle']: utils.newTextStyle({
-    text: '收起键盘',
-    fontSize: fonts.toolbarButtonTextFontSize,
-    fontWeight: 'medium',
-    normalColor: colors.standardCalloutForegroundColor,
   }, isDark),
 };
 local t9PinyinBarRows = [
@@ -664,6 +640,7 @@ local newToolbar(isDark=false, params={}, withT9PinyinBar=false, isPortrait=fals
   + newVerticalToolButtonBackgroundStyle(isDark)
   + newVerticalToolColumnStyle
   + (if useFunctionIconBar then newFunctionToolbarButtons(isDark) else {})
+  // 「元书设置」「收起键盘」不设点按气泡
   + (if showSettingsButton then newT9SettingsButton(isDark) + newT9DismissButton(isDark) else {});
 
 // 导出

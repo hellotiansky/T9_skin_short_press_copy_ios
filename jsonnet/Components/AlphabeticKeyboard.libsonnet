@@ -662,6 +662,8 @@ local newKeyLayout(isDark=false, isPortrait=true, addSemicolon=true) =
 
   + newSwipeLetterButton(isDark, params.keyboard.mButton)
 
+  // 26 键删除键：上滑清空、下滑撤销（与九键删除键功能一致），
+  // 键面只保留删除图标，不显示「清空」「撤销」角标（滑动时弹气泡提示）；数字键盘的删除键不受影响。
   + basicStyle.newSystemButton(
     params.keyboard.backspaceButton.name,
     isDark,
@@ -670,8 +672,35 @@ local newKeyLayout(isDark=false, isPortrait=true, addSemicolon=true) =
         { width: { percentage: 0.15 } },
       bounds:
         { width: '151/168.75', alignment: 'right' },
-    } + params.keyboard.backspaceButton.params,
+    } + params.keyboard.backspaceButton.params + {
+      swipeUpAction: { shortcut: '#deleteText' },
+      swipeDownAction: { shortcut: '#undo' },
+    },
   )
+  // 删除键气泡：上滑弹「清空」、下滑弹「撤销」，点按不弹气泡。
+  // 气泡底色不放在 hintStyle.backgroundStyle（点按时也会画出来，成为空白气泡），
+  // 而是作为滑动前景数组的第一层（alphabeticHintBackgroundStyle + 文字），只在滑动时出现；
+  // hintStyle 本身不设 backgroundStyle / foregroundStyle，点按时什么都不画。
+  + {
+    [params.keyboard.backspaceButton.name]+: {
+      hintStyle: params.keyboard.backspaceButton.name + 'HintStyle',
+    },
+    [params.keyboard.backspaceButton.name + 'HintStyle']: {
+      size: { width: 60, height: 50 },
+      swipeUpForegroundStyle: [
+        basicStyle.alphabeticHintBackgroundStyleName,
+        params.keyboard.backspaceButton.name + 'SwipeUpHintForegroundStyle',
+      ],
+      swipeDownForegroundStyle: [
+        basicStyle.alphabeticHintBackgroundStyleName,
+        params.keyboard.backspaceButton.name + 'SwipeDownHintForegroundStyle',
+      ],
+    },
+    [params.keyboard.backspaceButton.name + 'SwipeUpHintForegroundStyle']:
+      basicStyle.newAlphabeticButtonHintStyle(isDark, { fontSize: 20 }) + { text: '清空' },
+    [params.keyboard.backspaceButton.name + 'SwipeDownHintForegroundStyle']:
+      basicStyle.newAlphabeticButtonHintStyle(isDark, { fontSize: 20 }) + { text: '撤销' },
+  }
 
   // Fourth Row
 

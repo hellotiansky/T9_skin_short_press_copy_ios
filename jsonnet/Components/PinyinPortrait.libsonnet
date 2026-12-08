@@ -487,23 +487,36 @@ local newKeyLayout(isDark=false, isPortrait=false) =
     needHint=false
   )
 
-  // 删除键：上滑清空、下滑撤销，键面正上方 / 正下方显示提示（只用于九键）
+  // 删除键：上滑清空、下滑撤销（只用于九键）。键面只保留删除图标，不显示「清空」「撤销」角标，
+  // 滑动时由下方的气泡提示（与 26 键删除键一致）。
   + basicStyle.newSystemButton(
     params.keyboard.t9BackspaceButton.name,
     isDark,
-    params.keyboard.t9BackspaceButton.params {
-      foregroundStyle: [
-        params.keyboard.t9BackspaceButton.name + 'ForegroundStyle',
-        params.keyboard.t9BackspaceButton.name + 'SwipeUpForegroundStyle',
-        params.keyboard.t9BackspaceButton.name + 'SwipeDownForegroundStyle',
+    params.keyboard.t9BackspaceButton.params,
+  )
+
+  // 九键删除键气泡：上滑弹「清空」、下滑弹「撤销」，点按不弹气泡（与 26 键删除键同一写法）。
+  // 气泡底色作为滑动前景数组的第一层，hintStyle 本身不设 backgroundStyle / foregroundStyle。
+  + {
+    [params.keyboard.t9BackspaceButton.name]+: {
+      hintStyle: params.keyboard.t9BackspaceButton.name + 'HintStyle',
+    },
+    [params.keyboard.t9BackspaceButton.name + 'HintStyle']: {
+      size: { width: 60, height: 50 },
+      swipeUpForegroundStyle: [
+        basicStyle.alphabeticHintBackgroundStyleName,
+        params.keyboard.t9BackspaceButton.name + 'SwipeUpHintForegroundStyle',
+      ],
+      swipeDownForegroundStyle: [
+        basicStyle.alphabeticHintBackgroundStyleName,
+        params.keyboard.t9BackspaceButton.name + 'SwipeDownHintForegroundStyle',
       ],
     },
-  )
-  + {
-    [params.keyboard.t9BackspaceButton.name + 'SwipeUpForegroundStyle']:
-      basicStyle.newAlphabeticButtonSwipeForegroundStyle(isDark, { text: params.keyboard.t9BackspaceButton.params.swipeUpText } + topBadgeLabelUpParams),
+    [params.keyboard.t9BackspaceButton.name + 'SwipeUpHintForegroundStyle']:
+      basicStyle.newAlphabeticButtonHintStyle(isDark, { fontSize: 20 }) + { text: '清空' },
+    [params.keyboard.t9BackspaceButton.name + 'SwipeDownHintForegroundStyle']:
+      basicStyle.newAlphabeticButtonHintStyle(isDark, { fontSize: 20 }) + { text: '撤销' },
   }
-  + createSwipeDownLabelForegroundStyle(isDark, params.keyboard.t9BackspaceButton)
 
   // ABC：跨第 3、4 行的合并单元格
   + basicStyle.newSystemButton(
