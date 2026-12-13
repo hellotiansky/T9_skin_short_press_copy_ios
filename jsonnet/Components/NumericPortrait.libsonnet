@@ -234,11 +234,33 @@ local newKeyLayout(isDark=false, isPortrait=false) =
     params.keyboard.spaceButton.params
   )
 
+  // 删除键：上滑清空、下滑撤销（与九键、26 键删除键一致）。键面只保留删除图标，不显示角标，
+  // 滑动时弹气泡提示，点按不弹气泡。
   + basicStyle.newSystemButton(
-    params.keyboard.backspaceButton.name,
+    params.keyboard.t9BackspaceButton.name,
     isDark,
-    params.keyboard.backspaceButton.params,
+    params.keyboard.t9BackspaceButton.params,
   )
+  + {
+    [params.keyboard.t9BackspaceButton.name]+: {
+      hintStyle: params.keyboard.t9BackspaceButton.name + 'HintStyle',
+    },
+    [params.keyboard.t9BackspaceButton.name + 'HintStyle']: {
+      size: { width: 60, height: 50 },
+      swipeUpForegroundStyle: [
+        basicStyle.alphabeticHintBackgroundStyleName,
+        params.keyboard.t9BackspaceButton.name + 'SwipeUpHintForegroundStyle',
+      ],
+      swipeDownForegroundStyle: [
+        basicStyle.alphabeticHintBackgroundStyleName,
+        params.keyboard.t9BackspaceButton.name + 'SwipeDownHintForegroundStyle',
+      ],
+    },
+    [params.keyboard.t9BackspaceButton.name + 'SwipeUpHintForegroundStyle']:
+      basicStyle.newAlphabeticButtonHintStyle(isDark, { fontSize: 20 }) + { text: '清空' },
+    [params.keyboard.t9BackspaceButton.name + 'SwipeDownHintForegroundStyle']:
+      basicStyle.newAlphabeticButtonHintStyle(isDark, { fontSize: 20 }) + { text: '撤销' },
+  }
 
   + basicStyle.newSystemButton(
     params.keyboard.periodButton.name,

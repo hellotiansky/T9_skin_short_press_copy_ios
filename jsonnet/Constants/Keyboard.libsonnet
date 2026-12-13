@@ -426,7 +426,7 @@ local fonts = import 'Fonts.libsonnet';
         // 下滑：Tab（键面下方显示文字 Tab，与 26 键 o 键一致）
         swipeDownAction: 'tab',
         swipeDownText: 'Tab',
-        text: 'ABC',
+        text: 'A\u2009B\u2009C',  // 字母间加窄空格（U+2009），字距比普通空格小，接近原生九键
         fontSize: fonts.t9ButtonTextFontSize,
       },
     },
@@ -438,7 +438,7 @@ local fonts = import 'Fonts.libsonnet';
         // 下滑：粘贴
         swipeDownAction: { shortcut: '#paste' },
         swipeDownText: '粘贴',
-        text: 'DEF',
+        text: 'D\u2009E\u2009F',  // 字母间加窄空格（U+2009），字距比普通空格小，接近原生九键
         fontSize: fonts.t9ButtonTextFontSize,
       },
     },
@@ -450,7 +450,7 @@ local fonts = import 'Fonts.libsonnet';
         // 下滑：换行
         swipeDownAction: { shortcut: '#换行' },
         swipeDownText: '换行',
-        text: 'GHI',
+        text: 'G\u2009H\u2009I',  // 字母间加窄空格（U+2009），字距比普通空格小，接近原生九键
         fontSize: fonts.t9ButtonTextFontSize,
       },
     },
@@ -462,7 +462,7 @@ local fonts = import 'Fonts.libsonnet';
         // 下滑：光标到行首
         swipeDownAction: { shortcut: '#行首' },
         swipeDownText: '行首',
-        text: 'JKL',
+        text: 'J\u2009K\u2009L',  // 字母间加窄空格（U+2009），字距比普通空格小，接近原生九键
         fontSize: fonts.t9ButtonTextFontSize,
       },
     },
@@ -474,7 +474,7 @@ local fonts = import 'Fonts.libsonnet';
         // 下滑：光标到行尾
         swipeDownAction: { shortcut: '#行尾' },
         swipeDownText: '行尾',
-        text: 'MNO',
+        text: 'M\u2009N\u2009O',  // 字母间加窄空格（U+2009），字距比普通空格小，接近原生九键
         fontSize: fonts.t9ButtonTextFontSize,
       },
     },
@@ -486,7 +486,7 @@ local fonts = import 'Fonts.libsonnet';
         // 下滑：全选
         swipeDownAction: { shortcut: '#selectText' },
         swipeDownText: '全选',
-        text: 'PQRS',
+        text: 'P\u2009Q\u2009R\u2009S',  // 字母间加窄空格（U+2009），字距比普通空格小，接近原生九键
         fontSize: fonts.t9ButtonTextFontSize,
       },
     },
@@ -498,7 +498,7 @@ local fonts = import 'Fonts.libsonnet';
         // 下滑：剪切
         swipeDownAction: { shortcut: '#cut' },
         swipeDownText: '剪切',
-        text: 'TUV',
+        text: 'T\u2009U\u2009V',  // 字母间加窄空格（U+2009），字距比普通空格小，接近原生九键
         fontSize: fonts.t9ButtonTextFontSize,
       },
     },
@@ -510,7 +510,7 @@ local fonts = import 'Fonts.libsonnet';
         // 下滑：复制
         swipeDownAction: { shortcut: '#copy' },
         swipeDownText: '复制',
-        text: 'WXYZ',
+        text: 'W\u2009X\u2009Y\u2009Z',  // 字母间加窄空格（U+2009），字距比普通空格小，接近原生九键
         fontSize: fonts.t9ButtonTextFontSize,
       },
     },
@@ -526,13 +526,21 @@ local fonts = import 'Fonts.libsonnet';
     t9RestInputButton: {
       name: 't9ResetInputButton',
       params: {
-        // 常态：Emoji 功能键，点击切换到 Emoji 键盘（未在皮肤中定义 emojis 键盘，故使用系统内置 Emoji 键盘），键面为苹果原生输入法的「笑脸」符号
+        // 常态：Emoji 功能键，点击切换到 Emoji 键盘（未在皮肤中定义 emojis 键盘，故使用系统内置 Emoji 键盘），
+        // 键面与苹果原生九键一致，显示颜文字「^_^」（由下方 kaomoji 三层文字拼成）
         action: { keyboardType: 'emojis' },
-        systemImageName: 'face.smiling',
-        highlightSystemImageName: 'face.smiling.fill',
         // 拼音预编辑状态：保留原「重输」功能，点击清空预编辑区的拼音
         preeditStateAction: { shortcut: '#重输' },
         preeditStateForegroundStyle: 't9ResetInputButtonPreeditForegroundStyle',
+      },
+      // 颜文字 ^_^ 的排版：两个 ^ 距按键中心的水平偏移（按键宽度的比例，按键约 60–66pt 宽，0.09 ≈ 6pt），
+      // 数值越小越紧凑；eyeY / mouthY 为垂直位置（越小越靠上）。
+      kaomoji: {
+        eyeFontSize: 16,
+        mouthFontSize: 14,
+        eyeOffsetX: { portrait: 0.09, landscape: 0.09 },
+        eyeY: 0.5,
+        mouthY: 0.5,
       },
     },
 
@@ -568,8 +576,8 @@ local fonts = import 'Fonts.libsonnet';
       },
     },
 
-    // 九键专用删除键：上滑清空、下滑撤销（26 键、数字键盘用上面的 backspaceButton；
-    // 26 键在 AlphabeticKeyboard.libsonnet 里另外合并了同样的上下滑动作）。
+    // 九键、数字键盘的删除键：上滑清空、下滑撤销（26 键用上面的 backspaceButton，
+    // 在 AlphabeticKeyboard.libsonnet 里另外合并了同样的上下滑动作）。
     // 九键和 26 键键面都不显示角标，swipeUpText / swipeDownText 目前不再用于键面，仅作说明保留。
     t9BackspaceButton: {
       name: 'backspaceButton',

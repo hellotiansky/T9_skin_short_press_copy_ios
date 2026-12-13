@@ -554,7 +554,7 @@ local newKeyLayout(isDark=false, isPortrait=true, addSemicolon=true) =
   + newSwipeLetterButton(isDark, params.keyboard.mButton)
 
   // 26 键删除键：上滑清空、下滑撤销（与九键删除键功能一致），
-  // 键面只保留删除图标，不显示「清空」「撤销」角标（滑动时弹气泡提示）；数字键盘的删除键不受影响。
+  // 键面只保留删除图标，不显示「清空」「撤销」角标（滑动时弹气泡提示）；九键、数字键盘的删除键也是同样的操作。
   + basicStyle.newSystemButton(
     params.keyboard.backspaceButton.name,
     isDark,

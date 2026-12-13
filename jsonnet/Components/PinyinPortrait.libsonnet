@@ -474,7 +474,15 @@ local newKeyLayout(isDark=false, isPortrait=false) =
   + basicStyle.newSystemButton(
     params.keyboard.t9RestInputButton.name,
     isDark,
-    params.keyboard.t9RestInputButton.params,
+    params.keyboard.t9RestInputButton.params
+    + { foregroundStyle: basicStyle.kaomojiForegroundStyleNames(params.keyboard.t9RestInputButton.name) },
+  )
+  // 颜文字 ^_^ 三层文字（覆盖 newSystemButton 自动生成的同名前景样式）
+  + basicStyle.newKaomojiForegroundStyles(
+    params.keyboard.t9RestInputButton.name,
+    isDark,
+    params.keyboard.t9RestInputButton.kaomoji,
+    isPortrait
   )
   // 打字中显示「重输」（由 t9RestInputButton 的 preediting 改写块引用）
   + {

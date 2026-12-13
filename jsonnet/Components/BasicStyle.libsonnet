@@ -219,6 +219,32 @@ local newAssetImageSystemButtonForegroundStyle(isDark=false, params={}) =
   } + params, isDark);
 
 
+// 九键 Emoji 键的颜文字「^_^」：拆成左眼 ^、右眼 ^、嘴 _ 三层文字分别定位，
+// 两个 ^ 能贴近嘴巴，比单个 '^_^' 字符串更紧凑（单个字符串无法调整字距）。
+// spec 来自 Constants/Keyboard.libsonnet 的 t9RestInputButton.kaomoji。
+local kaomojiForegroundStyleNames(name) = [
+  name + 'ForegroundStyle',
+  name + 'KaomojiRightEyeForegroundStyle',
+  name + 'KaomojiMouthForegroundStyle',
+];
+
+local newKaomojiForegroundStyles(name, isDark=false, spec={}, isPortrait=true) =
+  local offset = if isPortrait then spec.eyeOffsetX.portrait else spec.eyeOffsetX.landscape;
+  local eye(x) = newTextSystemButtonForegroundStyle(isDark, {
+    text: '^',
+    fontSize: spec.eyeFontSize,
+    center: { x: x, y: spec.eyeY },
+  });
+  {
+    [name + 'ForegroundStyle']: eye(0.5 - offset),
+    [name + 'KaomojiRightEyeForegroundStyle']: eye(0.5 + offset),
+    [name + 'KaomojiMouthForegroundStyle']: newTextSystemButtonForegroundStyle(isDark, {
+      text: '_',
+      fontSize: spec.mouthFontSize,
+      center: { x: 0.5, y: spec.mouthY },
+    }),
+  };
+
 // Schema v2：把 v1 平铺在按键里的状态字段收进 uppercased / capsLocked / preediting 改写块。
 // Constants/Keyboard.libsonnet 里仍沿用 uppercasedStateAction / preeditStateAction 等参数名，
 // 只在这里转换成 v2 的输出格式；也可以直接传 preediting / states / disabled。
@@ -398,6 +424,8 @@ local newCommitCandidateForegroundStyle(isDark=false, params={}) = {
   getKeyboardActionText: getKeyboardActionText,
 
   newSystemButton: newSystemButton,
+  kaomojiForegroundStyleNames: kaomojiForegroundStyleNames,
+  newKaomojiForegroundStyles: newKaomojiForegroundStyles,
 
   enterButtonForegroundStyleName: enterButtonForegroundStyleName,
   enterButtonDisabledForegroundStyleName: enterButtonDisabledForegroundStyleName,
