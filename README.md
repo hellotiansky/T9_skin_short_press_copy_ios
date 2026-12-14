@@ -71,7 +71,7 @@
   - 微信聊天框、Safari 搜索栏等要求「空框禁用回车」的输入框为空时，回车变灰、文字变淡且不可点击（上滑换行也一并失效），与系统键盘一致
 
 ### 候选栏
-- **纵向候选展开态**：候选词列表占左侧大部分宽度，右侧是一列竖排的 4 个圆角功能键，从上到下依次为返回 / 退格 / 下一页 / 上一页；「返回」用倒退箭头，呼应展开按钮的箭头方向。
+- **纵向候选展开态**：与原生九键一致，候选词每一行都和横向候选词行等高（40pt），第一行正好落在横向候选词行的位置，展开 / 收起时第一行不会变高；右侧只保留一个「收回」键（向上箭头 `chevron.up`，字号 17），位置、宽度与横向候选栏的展开键相同、无底色，下方留空。横向候选栏的展开键也改为与原生一致的向下箭头 `chevron.down`；展开键左侧有一条竖向细分隔线，收回键左侧没有（与原生一致）。
 
 - **左侧「元书设置」按钮**：只在常态（未打字、还没有候选）显示，位于「123」键正上方（宽度占比 0.17，与九键左列对齐），放一个 SF Symbol `slider.horizontal.3` 图标按钮（字号 20pt），点击打开元书输入法内置的「键盘菜单」页面；按钮位于分隔线**下方**的候选词占位行（40pt，紧贴按键区上方），分隔线本身仍横向贯穿整个键盘宽度不被打断。背景用工具栏底色（几乎透明），不是字母键的白色/灰色按键块，图标与工具栏融为一体。一旦打字出现拼音音节栏和候选词，或展开成纵向候选列表，按钮会消失，不遮挡这些内容。仅 T9 拼音键盘有此按钮，数字键盘不受影响。
 
@@ -80,7 +80,7 @@
 分隔线颜色取自 iOS 17.6 原生九键截图实测：浅色 `#8C8C8C`，深色为 70% 不透明的黑色（`#000000B3`），粗细 1 像素。数字键盘、26 键的常态顶部区域仍保持空白。
 - **拼音音节栏**：输入时显示 `mi ni m n o …` 等音节，点击可筛选候选词
 - **横向候选词栏**：右侧 `›` 按钮展开纵向候选
-- **纵向候选**：最多 5 行 × 6 列，顶部仍保留拼音音节栏，可继续点选音节；底部一行为上一页 / 下一页 / 返回 / 退格
+- **纵向候选**：竖屏 6 行、横屏 5 行，每行 40pt，最多 6 列；顶部仍保留拼音音节栏，可继续点选音节
 
 ## 数字键盘
 
@@ -249,7 +249,7 @@ jsonnet -m . jsonnet/main.jsonnet
 - **T9 角标位置**：`PinyinPortrait.libsonnet` / `PinyinLandscape.libsonnet` 顶部的 `topBadgeLabelUpParams`（上方数字）和 `bottomLabelDownParams`（下方提示）。竖屏 `y` 为 0.2 / 0.8，横屏为 0.18 / 0.82；`y` 越小越靠上。
 - **`1` 键逗号位置**：`Keyboard.libsonnet` 中 `t9OneButton` 的 `center`（默认 `{ x: 0.5, y: 0.4 }`）。全角逗号字形贴在字框左下角，居中后看起来偏低，所以上移了一点。
 - **26 键角标**：`AlphabeticKeyboard.libsonnet` 的 `newSwipeLetterButton` 统一生成字母键的上下角标和滑动气泡，上方位置在 `topBadgeLabelUpParams`（`y: 0.2`），下方位置在 `bottomBadgeLabelDownParams`（`y: 0.8`）。能输入字符的滑动会弹出气泡，快捷指令不弹。
-- **纵向候选右侧按钮列**：`Constants/Keyboard.libsonnet` 的 `verticalCandidateStyle`（`toolColumnWidth` 列宽、`toolButtonInsets` 按键留白、`toolButtonCornerRadius` 圆角）。候选词区域变窄后，如果 `maxColumns`（当前 6）显得太挤，可以调成 5。
+- **纵向候选行高与收回键**：`Toolbar.libsonnet` 的 `newT9VerticalCandidatesOverrides`。行高取 `t9PinyinBarMetrics.candidatesRowHeight`，行数 = （候选词行 + 按键区高度）÷ 行高取整，余数放在底部留白；收回键列宽 44（与展开键相同）。`maxColumns`（当前 6）在 `Constants/Keyboard.libsonnet` 的 `verticalCandidateStyle`。
 - **分隔线颜色**：`Constants/Colors.libsonnet` 的 `t9PinyinDividerColor`；粗细为顶部行高里的 `dividerHeight`（0.5pt，2 倍屏上正好 1 像素）。
 - **九键常态工具栏**：`Toolbar.libsonnet` 的 `t9IdleToolbarLayout`（不带按钮）/ `t9IdleToolbarLayoutWithSettings`（带左右按钮，`PinyinPortrait.libsonnet` / `PinyinLandscape.libsonnet` 实际使用的是后者）。未打字时元书显示的是 `toolbarLayout`，这里用与横向候选相同的行结构：前 3 行（音节占位、分隔线、间隔）留空，第 4 行（候选词占位行）左侧放「元书设置」、右侧放「收起键盘」；改顶部行高时它会自动跟着变。
 - **T9 工具栏左右按钮**（`newT9SettingsButton` / `newT9DismissButton`，仅常态生效）：左侧「元书设置」固定宽度对齐「123」键（宽度占比 0.17），动作 `{ shortcut: '#keyboardMenu' }`；右侧「收起键盘」同宽对齐右列（退格/^_^/换行），动作 `dismissKeyboard`；两者共用工具栏底色背景（`basicStyle.keyboardBackgroundStyleName`），图标字号用 `fonts.toolbarButtonImageFontSize`。点按不弹气泡（不设 `hintStyle`）；改图标、宽度都在这两个函数里改；打字出现候选和展开候选时这两个按钮都不会出现（`newToolbar` 的 `showSettingsButton` 开关只作用于常态布局）。
@@ -265,6 +265,16 @@ jsonnet -m . jsonnet/main.jsonnet
 ## 版本更新
 
 > 说明：v1.30「迁移到 Schema v2」这条记录之后的旧记录（v1.35 及以下）沿用上游仓库的编号，与本仓库的 Release 版本号不是同一次发布；本仓库 GitHub Release 的版本号由发布流程按 tag 自动递增（v1.26–v1.29 对应这些改动），从 v1.30 起两者一致。
+
+- **v1.32**：纵向候选展开态改为与原生九键一致。
+  - 候选词每一行与横向候选词行等高（40pt）：竖屏 6 行、横屏 5 行，第一行正好落在横向候选词行的位置，展开 / 收起时第一行候选不再变高。此前固定 5 行把可用高度平分，每行约 48pt。
+  - 右侧按钮列只保留「收回」键：去掉退格、下一页、上一页三个键；收回键位置、宽度（44）与横向候选栏的展开键相同，无底色，图标改为向上箭头 `chevron.up`（字号 17）。
+  - 横向候选栏展开键左侧加一条与拼音栏分隔线同色的竖向细分隔线（宽 0.5，上下各留 10）；纵向候选的收回键左侧不加，与原生一致。
+  - 横向候选栏展开键图标由向右箭头改为与原生一致的向下箭头 `chevron.down`，字号由 20 改为 17，与收回键一样大。
+  - 纵向候选每个单元格上下留白改为（行高 40 − 文字行高约 19）÷ 2 = 10.5，单元格自然高度正好等于行高，每一行都和第一行一样高。
+  - 纵向候选行间的横向分隔线改为与拼音栏下方分隔线同色（浅色 `#8C8C8C`、深色 70% 黑）。
+  - 实现方式：`jsonnet/Components/Toolbar.libsonnet` 新增 `newT9VerticalCandidatesOverrides`，按横竖屏计算 `maxRows` 和底部留白，并生成 `t9VerticalReturnButton` / `t9VerticalReturnColumnStyle`；`t9PinyinBarVerticalCandidatesRows` 右侧列改用这两个节点。
+  - 涉及全部 12 份生成文件（三种键盘共用这套顶部区域）。
 
 - **v1.31**：九键字母键 / `1` 键 / 「分隔」字号调为 17、字母组用窄空格拉开字距；九键 Emoji 键改为颜文字 `^_^`；数字键盘删除键（⌫）新增上滑「清空」、下滑「撤销」，与九键、26 键删除键的操作一致；键面只保留删除图标，滑动时弹气泡（上滑「清空」、下滑「撤销」），点按不弹气泡。
   - 实现方式：`NumericPortrait.libsonnet` / `NumericLandscape.libsonnet` 改用 `t9BackspaceButton` 的参数生成删除键，并追加与九键相同的 `backspaceButtonHintStyle` 及两个气泡文字样式。

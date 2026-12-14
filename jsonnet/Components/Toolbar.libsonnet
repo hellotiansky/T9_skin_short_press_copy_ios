@@ -68,6 +68,8 @@ local t9PinyinRowStyleName = 't9PinyinRowStyle';
 local t9HorizontalCandidatesRowStyleName = 't9HorizontalCandidatesRowStyle';
 local t9PinyinDividerRowStyleName = 't9PinyinDividerRowStyle';
 local t9PinyinDividerSpacerRowStyleName = 't9PinyinDividerSpacerRowStyle';
+// 横向候选栏展开键左侧的竖向分隔线（收回键左侧不加，与原生一致）
+local t9ExpandButtonDividerName = 't9ExpandButtonDivider';
 // 纵向候选展开态继续复用横向 T9 音节集合，保持展开前后的筛选栏一致。
 
 // 防跳动：常态（横向候选）与展开态（纵向候选）的顶部「音节栏 + 分隔线 + 间隔」
@@ -170,6 +172,7 @@ local t9PinyinBarRows = [
       style: t9HorizontalCandidatesRowStyleName,
       subviews: [
         { Cell: horizontalCandidatesCollectionViewName },
+        { Cell: t9ExpandButtonDividerName },
         { Cell: expandButtonName },
       ],
     },
@@ -457,6 +460,12 @@ local verticalCandidatesLayout = [
   },
 ];
 
+// T9 纵向候选右侧「收回」键（见下方 newT9VerticalCandidatesOverrides）
+local t9VerticalReturnColumnStyleName = 't9VerticalReturnColumnStyle';
+local t9VerticalReturnButtonName = 't9VerticalReturnButton';
+// 纵向候选竖屏行数
+local t9VerticalPortraitRows = 6;
+
 // T9 纵向候选展开态：顶部保留横向拼音音节栏，下方显示纵向候选词与底部功能键。
 // 顶部三行与常态完全相同（同一组样式），展开/收起时音节栏不跳动。
 local t9PinyinBarVerticalCandidatesRows = [
@@ -487,13 +496,13 @@ local t9PinyinBarVerticalCandidatesRows = [
           },
         },
         {
+          // 与原生九键一致：右侧只保留一个「收回」键，位置、宽度与横向候选栏的展开键相同，
+          // 高度等于候选词行，下方留空。
           VStack: {
-            style: verticalToolColumnStyleName,
+            style: t9VerticalReturnColumnStyleName,
             subviews: [
-              { Cell: verticalCandidateReturnButtonStyleName },
-              { Cell: verticalCandidateBackspaceButtonStyleName },
-              { Cell: verticalCandidatePageDownButtonStyleName },
-              { Cell: verticalCandidatePageUpButtonStyleName },
+              { Cell: t9VerticalReturnButtonName },
+              { Cell: t9PinyinDividerSpacerName },
             ],
           },
         },
@@ -579,6 +588,55 @@ local newVerticalCandidateBackspaceButtonStyle(isDark) = {
 };
 
 
+// T9 纵向候选展开态：候选词每一行与横向候选栏的候选词行等高（candidatesRowHeight），
+// 第一行正好落在横向候选词行的位置，展开 / 收起时第一行候选不会变高。
+// 可用高度 = 候选词行 + 按键区高度，按行高整除出行数，余下的高度放在底部留白。
+local newT9VerticalCandidatesOverrides(isDark=false, isPortrait=false) =
+  local rowHeight = t9PinyinBarMetrics.candidatesRowHeight;
+  local keyboardHeight = if isPortrait then keyboardParams.keyboard.height.iPhone.portrait else keyboardParams.keyboard.height.iPhone.landscape;
+  local areaHeight = rowHeight + keyboardHeight;
+  // 竖屏行数由 t9VerticalPortraitRows 指定（6 行时行高与横向候选词行相同）；横屏按行高整除（5 行）。
+  // 行数 × 行高超出可用高度时，行高改为按可用高度平分。
+  local rows = if isPortrait then t9VerticalPortraitRows else std.floor(areaHeight / rowHeight);
+  local fitsNatural = rows * rowHeight <= areaHeight;
+  local vRowHeight = if fitsNatural then rowHeight else areaHeight / rows;
+  local bottomInset = if fitsNatural then areaHeight - rows * rowHeight else 0;
+  // 16pt 候选文字的行高约 19pt；上下留白让单元格自然高度正好等于 vRowHeight
+  local cellPaddingY = (vRowHeight - 19) / 2;
+  {
+    // 行间横向分隔线与拼音栏下方的分隔线同色
+    [verticalCandidateCollectionViewName]+: {
+      insets: { top: 0, left: 0, right: 0, bottom: bottomInset },
+      maxRows: rows,
+    } + utils.setColor('separatorColor', colors.t9PinyinDividerColor, isDark),
+    // 每个候选单元格上下留白 =（行高 − 文字行高）÷ 2，单元格自然高度正好等于行高，
+    // 无论元书按行数平分还是按内容撑开，每一行都和第一行一样高。
+    verticalCandidateStyle+: { insets: { left: 6, right: 6, top: cellPaddingY, bottom: cellPaddingY } },
+    [t9VerticalReturnColumnStyleName]: { size: { width: 44 } },
+    [t9VerticalReturnButtonName]: {
+      size: { height: rowHeight },
+      action: keyboardParams.verticalCandidateStyle.returnButton.action,
+      foregroundStyle: t9VerticalReturnButtonName + 'ForegroundStyle',
+    },
+    // 无底色，向上箭头，字号 17
+    [t9VerticalReturnButtonName + 'ForegroundStyle']:
+      utils.newSystemImageStyle(
+        keyboardParams.verticalCandidateStyle.returnButton { fontSize: 17 },
+        isDark
+      ),
+    // 展开键左侧竖向分隔线：宽 0.5（2 倍屏 1 像素），上下各留 10，颜色与拼音栏下方的横向分隔线相同
+    [t9ExpandButtonDividerName]: {
+      size: { width: t9PinyinBarMetrics.dividerHeight },
+      action: 'none',
+      backgroundStyle: t9ExpandButtonDividerName + 'BackgroundStyle',
+    },
+    [t9ExpandButtonDividerName + 'BackgroundStyle']: utils.newGeometryStyle({
+      insets: { top: 10, bottom: 10 },
+      normalColor: colors.t9PinyinDividerColor,
+      highlightColor: colors.t9PinyinDividerColor,
+    }, isDark),
+  };
+
 // useFunctionIconBar=true：仅用于 26 键字母键盘，复用 withT9PinyinBar 撑起来的高度，
 // 但把横向候选区的内容换成 10 个功能图标按钮（见上面 functionToolbarLayout）。
 // 纵向候选相关的样式仍按 T9 的结构生成，但 26 键没有展开按钮，实际不会被触发。
@@ -640,6 +698,7 @@ local newToolbar(isDark=false, params={}, withT9PinyinBar=false, isPortrait=fals
   + newVerticalToolButtonBackgroundStyle(isDark)
   + newVerticalToolColumnStyle
   + (if useFunctionIconBar then newFunctionToolbarButtons(isDark) else {})
+  + (if withT9PinyinBar then newT9VerticalCandidatesOverrides(isDark, isPortrait) else {})
   // 「元书设置」「收起键盘」不设点按气泡
   + (if showSettingsButton then newT9SettingsButton(isDark) + newT9DismissButton(isDark) else {});
 
