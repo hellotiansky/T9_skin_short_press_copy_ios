@@ -266,6 +266,11 @@ jsonnet -m . jsonnet/main.jsonnet
 
 > 说明：v1.30「迁移到 Schema v2」这条记录之后的旧记录（v1.35 及以下）沿用上游仓库的编号，与本仓库的 Release 版本号不是同一次发布；本仓库 GitHub Release 的版本号由发布流程按 tag 自动递增（v1.26–v1.29 对应这些改动），从 v1.30 起两者一致。
 
+- **v1.33**：按键加上与 iOS 原生键盘一致的底部阴影，由扁平改为略带立体感。
+  - 字母键、功能键、蓝色回车键底部加 1pt 阴影边：浅色 `#898A8D`、深色黑色，按下时保持。
+  - 实现方式：`jsonnet/Components/BasicStyle.libsonnet` 的三种按键背景改用 `Colors.libsonnet` 的 `lowerEdgeOfButtonNormalColor` / `lowerEdgeOfButtonHighlightColor`，并新增 `keyLowerEdgeHeight`（默认 1，改成 0 即恢复扁平）；`Utils.libsonnet` 的 `newGeometryStyle` 支持 `lowerEdgeHeight`。
+  - 涉及全部 12 份生成文件。
+
 - **v1.32**：纵向候选展开态改为与原生九键一致。
   - 候选词每一行与横向候选词行等高（40pt）：竖屏 6 行、横屏 5 行，第一行正好落在横向候选词行的位置，展开 / 收起时第一行候选不再变高。此前固定 5 行把可用高度平分，每行约 48pt。
   - 右侧按钮列只保留「收回」键：去掉退格、下一页、上一页三个键；收回键位置、宽度（44）与横向候选栏的展开键相同，无底色，图标改为向上箭头 `chevron.up`（字号 17）。

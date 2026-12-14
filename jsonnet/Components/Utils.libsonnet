@@ -62,6 +62,7 @@ local newGeometryStyle(params={}, isDark=false) =
       'colorGradientType',
       'cornerRadius',
       'borderSize',
+      'lowerEdgeHeight',
       'shadowRadius',
       'shadowOffset',
       'shadowOpacity',

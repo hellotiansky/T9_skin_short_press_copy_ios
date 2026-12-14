@@ -4,6 +4,8 @@ local keyboardParams = import '../Constants/Keyboard.libsonnet';
 local utils = import 'Utils.libsonnet';
 
 local buttonCornerRadius = 8.5;
+// 按键底部 1pt 阴影边（与 iOS 原生键盘一致，键帽略显立体）；改成 0 即恢复扁平
+local keyLowerEdgeHeight = 1;
 
 local getKeyboardActionText(params={}, key='action', isUppercase=false) =
   if std.objectHas(params, 'text') then
@@ -33,7 +35,7 @@ local newKeyboardBackgroundStyle(isDark=false, params={}) = {
 };
 
 // 字母键按钮背景样式
-// 底边色与键帽同色，去掉立体边缘，贴近 iOS 原生键盘的扁平键帽
+// 底部 1pt 阴影边，贴近 iOS 原生键盘略带立体感的键帽
 local alphabeticButtonBackgroundStyleName = 'alphabeticButtonBackgroundStyle';
 local newAlphabeticButtonBackgroundStyle(isDark=false, params={}) = {
   [alphabeticButtonBackgroundStyleName]: utils.newGeometryStyle({
@@ -41,8 +43,9 @@ local newAlphabeticButtonBackgroundStyle(isDark=false, params={}) = {
     normalColor: colors.standardButtonBackgroundColor,
     highlightColor: colors.standardButtonHighlightedBackgroundColor,
     cornerRadius: buttonCornerRadius,
-    normalLowerEdgeColor: colors.standardButtonBackgroundColor,
-    highlightLowerEdgeColor: colors.standardButtonHighlightedBackgroundColor,
+    normalLowerEdgeColor: colors.lowerEdgeOfButtonNormalColor,
+    highlightLowerEdgeColor: colors.lowerEdgeOfButtonHighlightColor,
+    lowerEdgeHeight: keyLowerEdgeHeight,
   } + params, isDark),
 };
 
@@ -108,7 +111,7 @@ local newAlphabeticButtonHintStyle(isDark=false, params={}) =
   } + params, isDark);
 
 // 系统功能键按钮背景样式
-// 底边色与键帽同色，和字母键一样保持扁平
+// 和字母键一样带底部 1pt 阴影边
 local systemButtonBackgroundStyleName = 'systemButtonBackgroundStyle';
 local newSystemButtonBackgroundStyle(isDark=false, params={}) = {
   [systemButtonBackgroundStyleName]: utils.newGeometryStyle({
@@ -116,8 +119,9 @@ local newSystemButtonBackgroundStyle(isDark=false, params={}) = {
     normalColor: colors.systemButtonBackgroundColor,
     highlightColor: colors.systemButtonHighlightedBackgroundColor,
     cornerRadius: buttonCornerRadius,
-    normalLowerEdgeColor: colors.systemButtonBackgroundColor,
-    highlightLowerEdgeColor: colors.systemButtonHighlightedBackgroundColor,
+    normalLowerEdgeColor: colors.lowerEdgeOfButtonNormalColor,
+    highlightLowerEdgeColor: colors.lowerEdgeOfButtonHighlightColor,
+    lowerEdgeHeight: keyLowerEdgeHeight,
   } + params, isDark),
 };
 
@@ -139,7 +143,7 @@ local newEnterButtonForegroundStyle(isDark=false, params={}) = {
 
 
 // 蓝色功能键按钮背景样式
-// 底边色与键帽同色，保持扁平
+// 和字母键一样带底部 1pt 阴影边
 local blueButtonBackgroundStyleName = 'blueButtonBackgroundStyle';
 local newBlueButtonBackgroundStyle(isDark=false, params={}) = {
   [blueButtonBackgroundStyleName]: utils.newGeometryStyle({
@@ -147,8 +151,9 @@ local newBlueButtonBackgroundStyle(isDark=false, params={}) = {
     normalColor: colors.blueButtonBackgroundColor,
     highlightColor: colors.blueButtonHighlightedBackgroundColor,
     cornerRadius: buttonCornerRadius,
-    normalLowerEdgeColor: colors.blueButtonBackgroundColor,
-    highlightLowerEdgeColor: colors.blueButtonHighlightedBackgroundColor,
+    normalLowerEdgeColor: colors.lowerEdgeOfButtonNormalColor,
+    highlightLowerEdgeColor: colors.lowerEdgeOfButtonHighlightColor,
+    lowerEdgeHeight: keyLowerEdgeHeight,
   } + params, isDark),
 };
 
