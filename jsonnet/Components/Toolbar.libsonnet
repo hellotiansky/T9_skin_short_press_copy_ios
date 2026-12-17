@@ -119,7 +119,9 @@ local newT9SettingsButton(isDark) = {
     action: { shortcut: '#keyboardMenu' },
   },
   [t9SettingsButtonName + 'ForegroundStyle']: utils.newSystemImageStyle({
-    systemImageName: 'slider.horizontal.3',
+    systemImageName: 'circle.grid.3x3',
+    // 图标在格内靠左，比居中更贴近键盘左边缘（x 为 0.5 即居中；按键可点范围不变）
+    center: { x: 0.35, y: 0.5 },
     normalColor: colors.toolbarButtonForegroundColor,
     highlightColor: colors.toolbarButtonHighlightedForegroundColor,
     // 按钮所在行与横向候选区同高（40pt，与 expandButton 一致），图标用标准工具栏图标字号。
@@ -143,6 +145,8 @@ local newT9DismissButton(isDark) = {
   },
   [t9DismissButtonName + 'ForegroundStyle']: utils.newSystemImageStyle({
     systemImageName: 'keyboard.chevron.compact.down',
+    // 图标在格内靠右，比居中更贴近键盘右边缘（x 为 0.5 即居中；按键可点范围不变）
+    center: { x: 0.65, y: 0.5 },
     normalColor: colors.toolbarButtonForegroundColor,
     highlightColor: colors.toolbarButtonHighlightedForegroundColor,
     fontSize: fonts.toolbarButtonImageFontSize,
