@@ -594,10 +594,10 @@ local extraParams = {
     };
 
     preedit.new(isDark)
-    + toolbar.new(isDark, {}, true, isPortrait, showSettingsButton=true)
-    // 常态（未打字）也显示拼音栏与候选词栏之间的分隔线
-    // 左侧带「元书设置」按钮（打开元书输入法的「键盘菜单」页面）
-    + { toolbarLayout: toolbar.t9IdleToolbarLayoutWithSettings }
+    + toolbar.new(isDark, {}, true, isPortrait)
+    // 常态工具栏：分隔线常显，下方一行 8 个图标（键盘菜单、行首、Tab、常用语、剪贴板、换行、行尾、收起键盘）
+    + { toolbarLayout: toolbar.toolbarLayout(true) }
+    + toolbar.toolbarButtons(isDark)
     + halfVStackStyle.style
     + narrowVStackStyle.style
     + wideVStackStyle.style

@@ -346,6 +346,10 @@ local extraParams = {
     // 与 T9 拼音键盘使用同一套工具栏（音节栏 + 候选词栏，高度一致），
     // 从 T9 按「123」切到数字键盘时整体高度不变、按键位置不变，没有落差感。
     + toolbar.new(isDark, {}, true, isPortrait)
+    // 常态工具栏：与九键、26 键相同的 8 个图标（不显示分隔线），三种键盘切换时顶部一致；
+    // 不带按下气泡（元书在数字键盘上显示工具栏气泡时整块键盘区会变空白）
+    + { toolbarLayout: toolbar.toolbarLayout(false) }
+    + toolbar.toolbarButtons(isDark, false)
     + halfVStackStyle.style
     + narrowVStackStyle.style
     + wideVStackStyle.style
