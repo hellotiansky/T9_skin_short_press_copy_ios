@@ -171,7 +171,7 @@ local t9IdleToolbarLayout = [{ VStack: { subviews: t9IdleToolbarRows } }];
 // 从左到右 8 个图标等宽排列（每个占 1/8）：
 //   键盘菜单、行首、Tab、常用语、剪贴板、换行、行尾、收起键盘
 // 键盘菜单 `#keyboardMenu`；常用语 / 剪贴板与键盘菜单里的同名子菜单一致（`#showPhraseView` /
-// `#showPasteboardView`，需要开启「完全访问」）；行首 / Tab / 换行 / 行尾的图标沿用 26 键原来的图标。
+// `#showPasteboardView`，需要开启「完全访问」）；粘贴为标准快捷指令 `#paste`；行首 / Tab / 换行 / 行尾的图标沿用 26 键原来的图标。
 // 图标项写 systemImageName；也支持写 text 显示文字（字号 toolbarTextFontSize）。
 // 背景用工具栏底色（几乎透明），图标融入工具栏；中间 6 个功能图标按下时弹气泡显示文字说明，
 // 键盘菜单、收起键盘不弹气泡。
@@ -187,7 +187,7 @@ local toolbarFunctionIcons = [
   { name: 'toolbarLineStartButton', systemImageName: 'arrow.left.to.line', action: { shortcut: '#行首' }, hintText: '行首' },
   { name: 'toolbarTabButton', systemImageName: 'increase.indent', action: 'tab', hintText: 'Tab' },
   { name: 'toolbarPhraseButton', systemImageName: 'doc.plaintext', action: { shortcut: '#showPhraseView' }, hintText: '常用语' },
-  { name: 'toolbarPasteboardButton', systemImageName: 'arrow.down.doc', action: { shortcut: '#showPasteboardView' }, hintText: '剪贴板' },
+  { name: 'toolbarPasteboardButton', systemImageName: 'arrow.down.doc.fill', action: { shortcut: '#paste' }, hintText: '粘贴' },
   { name: 'toolbarNewlineButton', systemImageName: 'return.left', action: { shortcut: '#换行' }, hintText: '换行' },
   { name: 'toolbarLineEndButton', systemImageName: 'arrow.right.to.line', action: { shortcut: '#行尾' }, hintText: '行尾' },
 ];
