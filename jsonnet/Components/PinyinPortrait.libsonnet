@@ -4,6 +4,7 @@ local basicStyle = import 'BasicStyle.libsonnet';
 local preedit = import 'Preedit.libsonnet';
 local toolbar = import 'Toolbar.libsonnet';
 local utils = import 'Utils.libsonnet';
+local colors = import '../Constants/Colors.libsonnet';
 
 // 上滑角标（数字）：键面正上方居中
 local topBadgeLabelUpParams = {
@@ -55,6 +56,47 @@ local createSwipeDownLabelForegroundStyle(isDark, params={}) =
 local createButtonForegroundStyle(isDark, params={}) = {
   [params.name + 'ForegroundStyle']:
     basicStyle.newAlphabeticButtonForegroundStyle(isDark, params.params),
+};
+
+// 「1」键长按符号网格：苹果原生九键「，。？！」效果（字段 hintSymbolsGridStyle，写法取自元书官方皮肤示例）。
+// 手指按住不移动松手＝按钮自身的点击动作（逗号）；拖到其他格子松手＝输入该格子的符号，替换掉逗号。
+local newT9OneButtonSymbolsGrid(isDark) = {
+  t9OneButtonGridStyle: {
+    backgroundStyle: basicStyle.alphabeticHintBackgroundStyleName,
+    selectedBackgroundStyle: 't9OneButtonGridSelectedStyle',
+    insets: { top: 4, left: 4, right: 4, bottom: 4 },
+    size: { width: 32, height: 38 },
+    spacing: { horizontal: 2, vertical: 2 },
+    moveStep: { horizontal: 24, vertical: 24 },
+    moveThreshold: 8,
+    offset: { x: 0, y: 0 },
+    // 预选中第 0 格（逗号），与按钮自身默认点击动作一致
+    selected: { col: 0, row: 0 },
+    symbolRows: [
+      ['t9OneButtonGridCell0', 't9OneButtonGridCell1', 't9OneButtonGridCell2', 't9OneButtonGridCell3'],
+    ],
+  },
+  t9OneButtonGridSelectedStyle: utils.newGeometryStyle({
+    cornerRadius: 6,
+    normalColor: colors.blueButtonBackgroundColor,
+    highlightColor: colors.blueButtonBackgroundColor,
+  }, isDark),
+  t9OneButtonGridCell0: { action: { symbol: '，' }, foregroundStyle: 't9OneButtonGridCell0Label' },
+  t9OneButtonGridCell0Label: utils.newTextStyle({
+    text: '，', fontSize: 18, normalColor: colors.standardCalloutForegroundColor, highlightColor: colors.standardCalloutForegroundColor,
+  }, isDark),
+  t9OneButtonGridCell1: { action: { symbol: '。' }, foregroundStyle: 't9OneButtonGridCell1Label' },
+  t9OneButtonGridCell1Label: utils.newTextStyle({
+    text: '。', fontSize: 18, normalColor: colors.standardCalloutForegroundColor, highlightColor: colors.standardCalloutForegroundColor,
+  }, isDark),
+  t9OneButtonGridCell2: { action: { symbol: '？' }, foregroundStyle: 't9OneButtonGridCell2Label' },
+  t9OneButtonGridCell2Label: utils.newTextStyle({
+    text: '？', fontSize: 18, normalColor: colors.standardCalloutForegroundColor, highlightColor: colors.standardCalloutForegroundColor,
+  }, isDark),
+  t9OneButtonGridCell3: { action: { symbol: '#' }, foregroundStyle: 't9OneButtonGridCell3Label' },
+  t9OneButtonGridCell3Label: utils.newTextStyle({
+    text: '#', fontSize: 18, normalColor: colors.standardCalloutForegroundColor, highlightColor: colors.standardCalloutForegroundColor,
+  }, isDark),
 };
 
 // T9 “1”键在打字（有预编辑）时显示“分隔”：由 Keyboard.libsonnet 中 t9OneButton 的 preediting 改写块引用
@@ -528,6 +570,7 @@ local extraParams = {
     + basicStyle.newAlphabeticHintBackgroundStyle(isDark, { cornerRadius: 10 })
     + newKeyLayout(isDark, isPortrait)
     + t9OneButtonPreeditStyles(isDark)
+    + newT9OneButtonSymbolsGrid(isDark)
     + basicStyle.newEnterButtonForegroundStyle(isDark, params.keyboard.enterButton.params)
     + basicStyle.newCommitCandidateForegroundStyle(isDark, { text: '选定' }),
 

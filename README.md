@@ -48,8 +48,8 @@
 
 ### 按键说明
 
-- **`1` 键**：键面中间显示 `，`，正上方显示 `1`，正下方显示 `？`（九键里唯一有下滑的按键）
-  - 常态：点击输入 `，`，上滑输入 `1`，下滑输入 `？`
+- **`1` 键**：键面中间显示整组符号 `，。？#`（全角，字号单独缩小为 13，比两侧功能键更小，让 4 个字符更紧凑），正上方显示 `1`，正下方显示 `。`（九键里唯一有下滑的按键）；长按会弹出一个小网格，可选 `，` `。` `？` `#` 四个符号——手指按住不移动松开还是输入逗号，拖到其他格子松开就输入那个符号
+  - 常态：点击输入 `，`（键面显示的是整组符号 `，。？#`，实际点击仍只输入逗号），上滑输入 `1`，下滑输入 `。`
   - 打字中（有预编辑）：键面变为「分隔」，点击用于 T9 分词
 - **`2`–`9` 键**：键面中间显示字母组（`ABC`、`DEF`…），正上方显示数字；点击输入拼音编码，上滑直接输入对应数字，不设下滑（原来的 Tab / 换行 / 行首 / 行尾已移到顶部工具栏，全选 / 复制 / 粘贴 / 剪切已去掉）
 - **`0` 键**：白色字母键底色；上滑输入 `0`
@@ -222,7 +222,7 @@ jsonnet -m . jsonnet/main.jsonnet
 - **上下滑功能**：都在 `Constants/Keyboard.libsonnet` 的按键定义里修改，键面角标会自动跟着变。
   - `swipeUpAction` / `swipeDownAction`：上滑 / 下滑动作。输入字符用 `{ symbol: 'x' }`，编辑操作用 `{ shortcut: '#copy' }` 这类快捷指令。
   - `swipeDownText`（26 键还支持 `swipeUpText`）：快捷指令没有可显示的字符，用它指定角标文字，如 `'撤销'`。
-  - `swipeDownSystemImageName`（可选）：下方角标改用 SF Symbols 图标代替文字，如 `'arrow.right.to.line'`（⇥）。目前九键只有 `1` 键有下滑提示（`？`）。
+  - `swipeDownSystemImageName`（可选）：下方角标改用 SF Symbols 图标代替文字，如 `'arrow.right.to.line'`（⇥）。目前九键只有 `1` 键有下滑提示（`。`）；`1` 键另有长按符号网格，见下文「`1` 键长按符号网格」。
   - 九键和数字键盘删除键的上下滑在 `t9BackspaceButton`；26 键的删除键使用 `backspaceButton`；26 键在 `AlphabeticKeyboard.libsonnet` 生成删除键时额外合并 `swipeUpAction` / `swipeDownAction`（不加 `swipeUpText` / `swipeDownText`，所以没有键面角标），并另外挂一个 `backspaceButtonHintStyle` 用于滑动气泡（底色放在滑动前景数组里，点按不弹气泡）；九键、数字键盘的气泡写法相同。
 - **常态工具栏图标**（九键、数字键盘、26 键共用，`Toolbar.libsonnet` 的 `toolbarFunctionIcons` / `newToolbarButtons`）：
   - `toolbarFunctionIcons`：中间 6 个图标（行首、Tab、常用语、粘贴、换行、行尾），每项包含按钮名、`systemImageName`（图标，也可改写 `text` 显示文字）、`action`、`hintText`（按下气泡文字）；调整顺序、图标、文字都在这个数组里改。
@@ -233,7 +233,10 @@ jsonnet -m . jsonnet/main.jsonnet
   - 九键（`PinyinPortrait` / `PinyinLandscape`）、数字键盘（`NumericPortrait` / `NumericLandscape`）、26 键（`AlphabeticKeyboard`）的 `new()` 里用 `toolbar.toolbarLayout(…)` 和 `toolbar.toolbarButtons(…)` 叠加。
   - **重要**：图标必须放在 `toolbarLayout` 里，不能放在 `horizontalCandidatesLayout`，后者只有真的出现候选字时才会显示。
 - **T9 角标位置**：`PinyinPortrait.libsonnet` / `PinyinLandscape.libsonnet` 顶部的 `topBadgeLabelUpParams`（上方数字）和 `bottomLabelDownParams`（下方提示）。竖屏 `y` 为 0.2 / 0.8，横屏为 0.18 / 0.82；`y` 越小越靠上。
-- **`1` 键逗号位置**：`Keyboard.libsonnet` 中 `t9OneButton` 的 `center`（默认 `{ x: 0.5, y: 0.4 }`）。全角逗号字形贴在字框左下角，居中后看起来偏低，所以上移了一点。
+- **`1` 键长按符号网格**：元书官方字段 `hintSymbolsGridStyle`（官方文档只提到这个字段名，没给出完整写法，这次是对照一份官方皮肤源码里 `t9OneButton`–`t9NineButton` 的真实编译结果才确认的结构）。`Constants/Keyboard.libsonnet` 的 `t9OneButton` 挂 `hintSymbolsGridStyle: 't9OneButtonGridStyle'`，网格本体和 4 个格子样式在 `PinyinPortrait.libsonnet / PinyinLandscape.libsonnet` 的 `newT9OneButtonSymbolsGrid`。
+  - 格子背景复用 `alphabeticHintBackgroundStyle`（气泡同款），选中格背景用 `blueButtonBackgroundColor`（浅色 `#007AFF`、深色 `#0A84FF`）；不移动松手执行按钮自身的点击动作（逗号），所以预选中第 0 格对齐逗号。
+  - 打字中（`preediting`，键面变「分隔」）用 `hintSymbolsGridStyle: ~` 去掉网格，和去掉上下滑一致。
+- **`1` 键键面文字位置**：`Keyboard.libsonnet` 中 `t9OneButton` 现在不写 `center`，用默认居中（`x: 0.5, y: 0.5`），和 2–9 键的字母组一致。曾经单独显示逗号时写过 `{ x: 0.5, y: 0.4 }` 把偏低的逗号字形上移，现在键面是整组「，。？#」文字，继续上移会和正上方的数字角标「1」重叠，所以改回默认值。
 - **26 键角标**：`AlphabeticKeyboard.libsonnet` 的 `newSwipeLetterButton` 统一生成字母键的上下角标和滑动气泡，上方位置在 `topBadgeLabelUpParams`（`y: 0.2`），下方位置在 `bottomBadgeLabelDownParams`（`y: 0.8`）。能输入字符的滑动会弹出气泡，快捷指令不弹。
 - **纵向候选行高与收回键**：`Toolbar.libsonnet` 的 `newT9VerticalCandidatesOverrides`。行高取 `t9PinyinBarMetrics.candidatesRowHeight`，行数 = （候选词行 + 按键区高度）÷ 行高取整，余数放在底部留白；收回键列宽 44（与展开键相同）。`maxColumns`（当前 6）在 `Constants/Keyboard.libsonnet` 的 `verticalCandidateStyle`。
 - **分隔线颜色**：`Constants/Colors.libsonnet` 的 `t9PinyinDividerColor`；粗细为顶部行高里的 `dividerHeight`（0.5pt，2 倍屏上正好 1 像素）。
@@ -250,6 +253,31 @@ jsonnet -m . jsonnet/main.jsonnet
 ## 版本更新
 
 > 说明：v1.30「迁移到 Schema v2」这条记录之后的旧记录（v1.35 及以下）沿用上游仓库的编号，与本仓库的 Release 版本号不是同一次发布；本仓库 GitHub Release 的版本号由发布流程按 tag 自动递增（v1.26–v1.29 对应这些改动），从 v1.30 起两者一致。
+
+- **v1.43**：`1` 键键面文字改回全角 `，。？#`（不用半角写法），同时把这个键的字号单独缩小为 13（其它键仍是 17），让 4 个字符看起来紧凑一些。
+  - 说明：元书的文字样式没有字距 / 字间距参数，全角标点字形自带的留白没法直接收紧，缩小字号是唯一能让绝对间距变小的办法；相对的留白比例不会变，所以不会和原生做到完全一样紧凑。
+  - 苹果版在 `T9Keyboard.libsonnet` 里对 `t9OneButtonForegroundStyle` 单独覆盖字号（不影响 2–9 键共用的 `t9ButtonTextFontSize`）；另一工程直接在 `Constants/Keyboard.libsonnet` 的 `t9OneButton.params.fontSize` 改成 `13`。
+
+- **v1.42**：`1` 键键面中间的整组符号文字由全角 `，。？#` 改为半角写法 `,.?#`，字距收紧，不再显得松散。
+  - 原因：全角中文标点（，。？）每个字形自带较宽的留白，4 个全角字符连在一起占位很宽，看起来很松散；改用半角写法后每个字符本身更窄，整体更紧凑。
+  - 只影响键面显示的这一行文字；点击、上滑 `1`、下滑 `。`、长按网格里的符号，实际输入的仍然是原来的全角符号，没有变化。
+
+- **v1.41**：修正 `1` 键键面文字「，。？#」和正上方数字角标「1」重叠的问题。
+  - 原因：`center: { x: 0.5, y: 0.4 }` 是以前只显示单个逗号时，为了把贴在字框左下角的逗号字形上移而加的；现在键面是整组 4 个字符，继续上移会顶到上方的「1」角标。
+  - `Constants/Keyboard.libsonnet` 的 `t9OneButton` 去掉这个 `center` 覆盖，改回默认居中（与 2–9 键字母组一致，它们都没有单独设置 `center`）。
+
+- **v1.40**：`1` 键键面中间的文字由单个 `，` 改为整组 `，。？#`，与原生九键「，。？！」键帽的视觉一致；点击仍只输入逗号，不影响任何动作。
+  - `Constants/Keyboard.libsonnet` 的 `t9OneButton`：`text` 由 `'，'` 改为 `'，。？#'`，字号、位置不变。
+
+- **v1.39**：`1` 键下滑由 `？` 改为 `。`；长按符号网格最后一格由 `！` 改为 `#`，网格四格变为 `，` `。` `？` `#`；上滑 `1` 不变。
+  - `Constants/Keyboard.libsonnet` 的 `t9OneButton`：`swipeDownAction` / `swipeDownText` 改为 `。`。
+  - 网格第 4 格（`t9OneButtonGridCell3`）的 `action` / 文字改为 `#`。
+
+- **v1.38**：`1` 键新增长按符号网格，长按可从 `，` `。` `？` `！` 里选一个，替换掉默认输入的逗号（苹果原生九键「，。？！」键的效果）。
+  - 不移动松手＝按钮自身的点击动作（输入逗号，不变）；拖到网格里其他格子再松手＝输入那个符号。点击、上滑 `1`、下滑 `？` 都不受影响。
+  - 用的是元书官方字段 `hintSymbolsGridStyle`；官方文档只提到这个字段名，没给出完整写法，这次是对照一份官方皮肤源码（`t9OneButton`–`t9NineButton` 的真实编译结果）里的用法才确认的结构（`symbolRows`、每格的 `action`/`foregroundStyle`、`selected`、`selectedBackgroundStyle` 等）。
+  - 打字中（预编辑态，键面变「分隔」）不显示网格，和去掉上下滑的写法一致（`hintSymbolsGridStyle: ~`）。
+  - 网格背景复用气泡同款的 `alphabeticHintBackgroundStyle`；选中格背景用 `blueButtonBackgroundColor`（浅色 `#007AFF`、深色 `#0A84FF`）。
 
 - **v1.37**：工具栏「剪贴板」按钮改为「粘贴」，其余 7 个图标不变。
   - 原按钮打开剪贴板面板（`#showPasteboardView`，图标 `arrow.down.doc`），现改为标准快捷指令 `#paste`（图标 `arrow.down.doc.fill`，与粘贴相关但和剪贴板图标区分开）；按钮位置、宽度、按下气泡（气泡文字改为「粘贴」）都不变。

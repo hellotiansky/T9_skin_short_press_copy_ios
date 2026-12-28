@@ -401,20 +401,29 @@ local fonts = import 'Fonts.libsonnet';
       params: {
         // 常态：点击输入中文逗号，下滑输入中文问号，上滑输入数字 1
         action: { symbol: '，' },
-        swipeDownAction: { symbol: '？' },
+        swipeDownAction: { symbol: '。' },
         swipeUpAction: { symbol: '1' },
-        // 键面中间显示 ，，下方提示下滑的 ？（九键里唯一有下滑的按键）
-        text: '，',
-        // 全角逗号字形贴在字框左下角，居中后视觉偏低，上移一点
-        center: { x: 0.5, y: 0.4 },
-        swipeDownText: '？',
-        fontSize: fonts.t9ButtonTextFontSize,
-        // 打字（有预编辑）时切换为“分隔”：发送 1 交给九键方案分词；打字态不保留上滑 / 下滑（~ 表示去掉）
+        // 键面中间显示整组全角符号 ，。？#（与原生九键键帽一致）。元书的文字样式没有字距/字间距参数，
+        // 全角标点的留白无法用样式直接收紧，这里改用缩小字号的办法让 4 个字符看起来紧凑一些
+        // （这个键的 fontSize 直接写在这里单独生效，不影响 2–9 键共用的 t9ButtonTextFontSize）。
+        text: '，。？#',
+        // 原来单独显示逗号时，逗号字形贴在字框左下角，居中后视觉偏低，曾上移到 y: 0.4；
+        // 现在键面是整组「，。？#」文字，不再是单个逗号的字形问题，上移会和正上方的数字角标「1」重叠，
+        // 改回默认居中（不写 center，与 2–9 键字母组一致）。
+        swipeDownText: '。',
+        fontSize: 13,
+        // 长按弹出符号网格（苹果原生九键「，。？！」效果）：不移动松手＝原地点击的逗号；
+        // 拖到其他格子松手＝输入那个符号，替换掉默认的逗号。网格定义见 PinyinPortrait.libsonnet /
+        // PinyinLandscape.libsonnet 的 t9OneButtonSymbolsGridStyles（官方字段 hintSymbolsGridStyle，
+        // 用法取自元书官方皮肤示例）。
+        hintSymbolsGridStyle: 't9OneButtonGridStyle',
+        // 打字（有预编辑）时切换为“分隔”：发送 1 交给九键方案分词；打字态不保留上滑 / 下滑 / 长按网格（~ 表示去掉）
         preediting: {
           action: { character: '1' },
           foregroundStyle: 't9OneButtonPreeditForegroundStyle',
           swipeUpAction: null,
           swipeDownAction: null,
+          hintSymbolsGridStyle: null,
         },
       },
     },
